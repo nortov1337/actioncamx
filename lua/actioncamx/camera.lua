@@ -1,21 +1,40 @@
 local S = ActionCamX.Settings
 local smoothed, previousView
 local collisionFraction, recoil, damage = nil, 0, 0
-local lastHealth
+local lastHealth, lastWeapon, lastClip, lastShot
+local function addRecoil(shots)
+ -- Some weapons report a client bullet event and a clip change for one shot.
+ if lastShot and CurTime() - lastShot < 0.04 then return end
+ recoil = math.min(recoil + 2 * math.min(shots or 1, 3), 6)
+ lastShot = CurTime()
+end
 hook.Add("EntityFireBullets", "ActionCamX.Recoil", function(entity)
  if entity == LocalPlayer() and S.recoil:GetBool() and ActionCamX.Active() then
-  recoil = math.min(recoil + 1.2, 5)
+  addRecoil(1)
  end
 end)
-hook.Add("Think", "ActionCamX.Damage", function()
+hook.Add("Think", "ActionCamX.CameraEvents", function()
  local ply = LocalPlayer()
- if not IsValid(ply) then lastHealth = nil return end
+ if not IsValid(ply) then lastHealth, lastWeapon, lastClip = nil, nil, nil return end
+ local active = ActionCamX.Active()
  local health = ply:Health()
- if lastHealth and health < lastHealth and health > 0 and S.damage_kick:GetBool() and ActionCamX.Active() then
-  damage = math.min(damage + (lastHealth - health) * 0.06, 4)
+ if lastHealth and health < lastHealth and health > 0 and S.damage_kick:GetBool() and active then
+  damage = math.min(damage + math.max((lastHealth - health) * 0.1, 0.8), 5)
  end
  lastHealth = health
+ local weapon = ply:GetActiveWeapon()
+ if IsValid(weapon) then
+  local clip = weapon:Clip1()
+  if weapon == lastWeapon and lastClip and clip >= 0 and clip < lastClip and S.recoil:GetBool() and active then
+   addRecoil(lastClip - clip)
+  end
+  lastWeapon, lastClip = weapon, clip
+ else
+  lastWeapon, lastClip = nil, nil
+ end
 end)
+-- Remove the previous hook when this file is hot-reloaded.
+hook.Remove("Think", "ActionCamX.Damage")
 function ActionCamX.Active()
  local ply = LocalPlayer()
  if not S.enabled:GetBool() or not IsValid(ply) then smoothed = nil previousView = nil collisionFraction = nil recoil = 0 damage = 0 return false end
@@ -68,11 +87,11 @@ hook.Add("CalcView", "ActionCamX.Camera", function(ply, origin, angles, fov)
   local speed = ply:GetVelocity():Length2D()
   if S.run_bob:GetBool() and ply:OnGround() and speed > 100 then
    local intensity = math.Clamp(speed / 300, 0, 1)
-   pitch = pitch + math.sin(CurTime() * 12) * 0.35 * intensity
-   roll = roll + math.cos(CurTime() * 6) * 0.5 * intensity
+   pitch = pitch + math.sin(CurTime() * 12) * 1.0 * intensity
+   roll = roll + math.cos(CurTime() * 6) * 1.3 * intensity
   elseif S.breathing:GetBool() and speed < 20 then
-   pitch = pitch + math.sin(CurTime() * 1.4) * 0.18
-   roll = roll + math.cos(CurTime() * 0.7) * 0.12
+   pitch = pitch + math.sin(CurTime() * 1.4) * 0.45
+   roll = roll + math.cos(CurTime() * 0.7) * 0.35
   end
  end
  ang = Angle(ang.p + pitch, ang.y, ang.r + roll)
