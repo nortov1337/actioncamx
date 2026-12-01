@@ -8,3 +8,5 @@ The Post Process menu entry is registered in `lua/actioncamx/postprocess.lua` an
 The menu observes the enabled ConVar and opens on a transition from disabled to enabled.
 
 Recording in `lua/actioncamx/record.lua` captures the final screen in `DrawOverlay`. Its output width is aligned down to a multiple of 16 to avoid corrupted video rows; height follows the screen aspect ratio and is even for the encoder. Recordings are finished manually, on shutdown, or two seconds after a death event in death mode.
+
+The Advanced tab exposes optional camera recoil, running motion, idle breathing, damage response, wall recovery, and tool-weapon pausing. Camera effects are client-side and disabled by default; wall traces keep the camera outside geometry. Recoil depends on client-visible bullet events, and damage response observes local health. Presets include six first- and third-person variants; restoring defaults adds missing variants without replacing saved presets.

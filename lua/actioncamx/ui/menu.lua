@@ -4,7 +4,8 @@ local menu, refreshMenu, currentTab = nil, nil, "camera"
 local pages = {
  camera={{"bool","enabled"},{"slider","fov"},{"attachment"},{"slider","znear"},{"bool","smoothing"},{"slider","smooth_amount"},{"bool","draw_body"}},
  position={{"slider","pos_x"},{"slider","pos_y"},{"slider","pos_z"},{"slider","ang_p"},{"slider","ang_y"},{"slider","ang_r"}},
- interface={{"interface_type"},{"bool","pause_tools"},{"bool","hud"},{"bool","overlay"},{"bool","ratio"},--[[ {"bool","monolithic"}, ]] {"bool","low_quality"},{"slider","quality_scale"},{"bool","fisheye"},{"slider","fisheye_amount"},{"bool","sharpness"},{"slider","sharpen_strength"},{"slider","sharpen_distance"},{"bool","death_noise"},{"bool","eye_blur"},{"slider","eye_blur_strength"},{"slider","eye_clear_area"},{"slider","vignette"},{"slider","brightness"},{"slider","contrast"},{"slider","saturation"}},
+ interface={{"interface_type"},{"bool","hud"},{"bool","overlay"},{"bool","ratio"},--[[ {"bool","monolithic"}, ]] {"bool","low_quality"},{"slider","quality_scale"},{"bool","fisheye"},{"slider","fisheye_amount"},{"bool","sharpness"},{"slider","sharpen_strength"},{"slider","sharpen_distance"},{"bool","death_noise"},{"bool","eye_blur"},{"slider","eye_blur_strength"},{"slider","eye_clear_area"},{"slider","vignette"},{"slider","brightness"},{"slider","contrast"},{"slider","saturation"}},
+ advanced={{"bool","pause_tools"},{"bool","recoil"},{"bool","run_bob"},{"bool","breathing"},{"bool","damage_kick"},{"bool","wall_smooth"}},
  aimtab={{"bool","aim"},{"bool","aim_2d"},{"slider","aim_scale"},{"slider","aim_style"},{"slider","aim_alpha"},{"slider","aim_r"},{"slider","aim_g"},{"slider","aim_b"}}
 }
 local function addButton(panel, label, fn)
@@ -47,6 +48,7 @@ local function build(panel, tab, refresh)
   local combo=ui.ComboBox(panel) combo:Dock(TOP) combo:SetTall(30) combo:DockMargin(0,0,0,8) combo:SetValue(ActionCamX.T("choose"))
   for name in SortedPairs(ActionCamX.Presets.presets) do combo:AddChoice(name) end
   combo.OnSelect=function(_,_,value) selected=value end
+  addButton(panel,"restore_defaults",function() ActionCamX.RestoreDefaultPresets() refresh() end)
   addButton(panel,"save",function() Derma_StringRequest("Action Cam X",ActionCamX.T("preset_name"),"",function(name) ActionCamX.SavePreset(name) refresh() end) end)
   addButton(panel,"load",function() if selected then ActionCamX.LoadPreset(selected) end end)
   addButton(panel,"delete",function() if selected then Derma_Query(selected.."?","Action Cam X",ActionCamX.T("yes"),function() ActionCamX.DeletePreset(selected) refresh() end,ActionCamX.T("cancel")) end end)
@@ -73,7 +75,7 @@ function ActionCamX.OpenMenu()
  local refresh refresh=function() build(content,currentTab,refresh) end
  refreshMenu=refresh
  local tabs=ui.ScrollPanel(menu) tabs:SetPos(8,55) tabs:SetSize(139,height-63)
- for _,tab in ipairs({"camera","position","interface","aimtab","presets","record","other"}) do
+ for _,tab in ipairs({"camera","position","interface","aimtab","advanced","presets","record","other"}) do
   local b=vgui.Create("DButton",tabs) b:SetText("") b:Dock(TOP) b:SetTall(37) b:DockMargin(0,0,0,6) b:SetCursor("hand")
   b.Paint=function(self,w,h) if currentTab==tab or self:IsHovered() then surface.SetDrawColor(colors.panel) surface.DrawRect(0,0,w,h) end draw.SimpleText(ActionCamX.T(tab),"ACX.Body",10,h/2,currentTab==tab and colors.accent or colors.text,TEXT_ALIGN_LEFT,TEXT_ALIGN_CENTER) end
   b.DoClick=function() currentTab=tab refresh() end
