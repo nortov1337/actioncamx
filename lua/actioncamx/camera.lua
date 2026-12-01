@@ -1,7 +1,6 @@
 local S = ActionCamX.Settings
 local smoothed, previousView
 local collisionFraction, damage = nil, 0
-local anchor, anchorEntity, anchorName
 local lastHealth
 -- Remove the old recoil hook when this file is hot-reloaded.
 hook.Remove("EntityFireBullets", "ActionCamX.Recoil")
@@ -18,9 +17,9 @@ end)
 hook.Remove("Think", "ActionCamX.Damage")
 function ActionCamX.Active()
  local ply = LocalPlayer()
- if not S.enabled:GetBool() or not IsValid(ply) then smoothed = nil previousView = nil collisionFraction = nil anchor = nil damage = 0 return false end
+ if not S.enabled:GetBool() or not IsValid(ply) then smoothed = nil previousView = nil collisionFraction = nil damage = 0 return false end
  local weapon = ply:GetActiveWeapon()
- if S.pause_tools:GetBool() and IsValid(weapon) and (weapon:GetClass() == "weapon_physgun" or weapon:GetClass() == "gmod_tool") then smoothed = nil previousView = nil collisionFraction = nil anchor = nil damage = 0 return false end
+ if S.pause_tools:GetBool() and IsValid(weapon) and (weapon:GetClass() == "weapon_physgun" or weapon:GetClass() == "gmod_tool") then smoothed = nil previousView = nil collisionFraction = nil damage = 0 return false end
  return true
 end
 hook.Add("CalcView", "ActionCamX.Camera", function(ply, origin, angles, fov)
@@ -31,23 +30,7 @@ hook.Add("CalcView", "ActionCamX.Camera", function(ply, origin, angles, fov)
  local id = entity:LookupAttachment(S.attachment:GetString())
  local att = id and id > 0 and entity:GetAttachment(id)
  if not att then smoothed = nil previousView = nil collisionFraction = nil return end
- local basePos, baseAng = att.Pos, att.Ang
- if entity == ply and ply:Alive() then
-  -- Capture the attachment's offset once in view space: model idle/run
-  -- animations must not add motion behind the effect switches.
-  local eye = ply:EyeAngles()
-  local viewAng = Angle(eye.p, eye.y, 0)
-  local name = S.attachment:GetString()
-  if not anchor or anchorEntity ~= entity or anchorName ~= name then
-   anchor = WorldToLocal(att.Pos, angle_zero, origin, viewAng)
-   anchorEntity, anchorName = entity, name
-  end
-  basePos = LocalToWorld(anchor, angle_zero, origin, viewAng)
-  baseAng = viewAng
- else
-  anchor, anchorEntity, anchorName = nil, nil, nil
- end
- local pos, ang = LocalToWorld(Vector(S.pos_x:GetFloat(), S.pos_y:GetFloat(), S.pos_z:GetFloat()), Angle(S.ang_p:GetFloat(), S.ang_y:GetFloat(), S.ang_r:GetFloat()), basePos, baseAng)
+ local pos, ang = LocalToWorld(Vector(S.pos_x:GetFloat(), S.pos_y:GetFloat(), S.pos_z:GetFloat()), Angle(S.ang_p:GetFloat(), S.ang_y:GetFloat(), S.ang_r:GetFloat()), att.Pos, att.Ang)
  local tr = util.TraceHull({start=origin, endpos=pos, filter={ply, rag}, mins=Vector(-10,-10,-10), maxs=Vector(10,10,10)})
  -- Keep the smoothed collision distance relative to the current view origin.
  -- A world-space position lags behind the player during movement and turns.
