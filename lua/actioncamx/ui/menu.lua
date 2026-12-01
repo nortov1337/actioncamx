@@ -5,7 +5,7 @@ local pages = {
  camera={{"bool","enabled"},{"slider","fov"},{"attachment"},{"slider","znear"},{"bool","smoothing"},{"slider","smooth_amount"},{"bool","draw_body"}},
  position={{"slider","pos_x"},{"slider","pos_y"},{"slider","pos_z"},{"slider","ang_p"},{"slider","ang_y"},{"slider","ang_r"}},
  interface={{"interface_type"},{"bool","hud"},{"bool","overlay"},{"bool","ratio"},--[[ {"bool","monolithic"}, ]] {"bool","low_quality"},{"slider","quality_scale"},{"bool","fisheye"},{"slider","fisheye_amount"},{"bool","sharpness"},{"slider","sharpen_strength"},{"slider","sharpen_distance"},{"bool","death_noise"},{"bool","eye_blur"},{"slider","eye_blur_strength"},{"slider","eye_clear_area"},{"slider","vignette"},{"slider","brightness"},{"slider","contrast"},{"slider","saturation"}},
- advanced={{"bool","pause_tools"},{"bool","recoil"},{"bool","run_bob"},{"bool","breathing"},{"bool","damage_kick"},{"bool","wall_smooth"}},
+ advanced={{"bool","pause_tools"},{"bool","run_bob"},{"bool","breathing"},{"bool","damage_kick"},{"bool","wall_smooth"}},
  aimtab={{"bool","aim"},{"bool","aim_2d"},{"slider","aim_scale"},{"slider","aim_style"},{"slider","aim_alpha"},{"slider","aim_r"},{"slider","aim_g"},{"slider","aim_b"}}
 }
 local function addButton(panel, label, fn)
