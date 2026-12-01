@@ -86,8 +86,9 @@ hook.Add("RenderScreenspaceEffects", "ActionCamX.Effects", function()
  if S.low_quality:GetBool() then drawLowQuality() end
  cam.Start2D() effects(x,w) cam.End2D()
 end)
--- PostRender follows HUDPaint: the captured framebuffer includes the game HUD and overlay.
-hook.Add("PostRender", "ActionCamX.Monolithic", function()
+-- PostDrawHUD runs after HUDPaint and before later overlays and menus.
+hook.Remove("PostRender", "ActionCamX.Monolithic")
+hook.Add("PostDrawHUD", "ActionCamX.Monolithic", function()
  if not ActionCamX.Active() or not S.monolithic:GetBool() then return end
  local x,w=bounds()
  if S.low_quality:GetBool() then drawLowQuality() end
