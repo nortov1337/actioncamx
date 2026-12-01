@@ -1,10 +1,20 @@
 # Action Cam X
 
-Client-side Garry's Mod post-processing addon. Find Action Cam X under Post Process → Shaders in the Q-menu, or use `actioncamx_menu` to open its interface. The Overview page demonstrates controls; Other contains the language selector (English by default).
+Клиентский аддон Garry’s Mod: камера на точке крепления модели, эффекты экшн-камеры, прицел, запись и пресеты. Скопируйте папку в `garrysmod/addons`. В Q-меню откройте Post Process → Shaders → Action Cam X и нажмите единственную кнопку меню. Окно можно перемещать за верхнюю часть.
 
-- `actioncamx 0/1` — disable or enable the test indicator.
-- `actioncamx_toggle` — toggle the indicator.
-- `actioncamx_menu` — open the menu.
-- `actioncamx_language en/ru` — set the interface language.
+Настройки разделены по вкладкам: камера и сглаживание, положение и углы, эффекты и HUD, прицел, пресеты, запись и язык. Точки крепления зависят от модели; обновите список после её смены. Камера временно отключается для физгана и тулгана, если включена соответствующая опция. Зелёный тестовый индикатор сохраняется при включённой камере.
 
-Copy this folder into `garrysmod/addons` to install. See [arch.md](arch.md) for the project architecture.
+Пресеты хранятся в `garrysmod/data/actioncamx/presets.json`. Во вкладке пресетов можно сохранить, загрузить и удалить набор или привязать его к классу оружия либо hold type. Класс имеет приоритет. Привязки сохраняются между запусками.
+
+Запись сохраняется в `garrysmod/videos` в формате WebM и зависит от доступности игрового модуля `video`. Режим до смерти останавливает запись через две секунды после смерти. Возможности игровых событий могут зависеть от режима игры.
+
+Основные команды консоли:
+
+- `actioncamx 0/1`, `actioncamx_toggle` — выключить, включить или переключить камеру.
+- `actioncamx_menu` — открыть настройки; `actioncamx_reset` — сбросить параметры камеры, сохранив язык и состояние включения.
+- `actioncamx_fov 110`, `actioncamx_smoothing 0/1`, `actioncamx_smooth_amount 0.95` — угол обзора и сглаживание.
+- `actioncamx_fisheye 0/1`, `actioncamx_sharpness 0/1`, `actioncamx_aim 0/1` — эффекты и прицел.
+- `actioncamx_record` или `actioncamx_record death` — начать запись вручную или до смерти; `actioncamx_stoprecord` — закончить.
+- `actioncamx_language en/ru` — язык интерфейса.
+
+Остальные параметры также представлены конварами `actioncamx_*` и связаны с элементами меню. Архитектура описана в [arch.md](arch.md).

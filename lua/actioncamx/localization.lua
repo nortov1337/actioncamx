@@ -1,23 +1,5 @@
 local strings = {
-    en = {
-        overview = "Overview", demo_desc = "Interface components · settings are for demonstration", demo_toggle = "Example switch", demo_option = "Additional option", demo_intensity = "Intensity", demo_smooth = "Smoothness", demo_primary = "Primary button", demo_button = "Button",
-        camera = "Camera", movement = "Movement", other = "Other", language = "Language",
-        camera_desc = "Head-mounted camera settings", movement_desc = "Adjust camera motion",
-        enabled = "Enable camera", fov = "Field of view", pause = "Pause for physgun and toolgun",
-        motion = "Movement strength", roll = "Roll strength", smooth = "Smoothing speed",
-        open = "Open Action Cam X menu", select_language = "Select language"
-    },
-    ru = {
-        overview = "Обзор", demo_desc = "Компоненты интерфейса · настройки демонстрационные", demo_toggle = "Пример переключателя", demo_option = "Дополнительная опция", demo_intensity = "Интенсивность", demo_smooth = "Плавность", demo_primary = "Основная кнопка", demo_button = "Обычная кнопка",
-        camera = "Камера", movement = "Движение", other = "Прочее", language = "Язык",
-        camera_desc = "Настройки головной камеры", movement_desc = "Настройка движения камеры",
-        enabled = "Включить камеру", fov = "Угол обзора", pause = "Отключать для физгана и тулгана",
-        motion = "Сила движения", roll = "Сила наклона", smooth = "Скорость сглаживания",
-        open = "Открыть меню Action Cam X", select_language = "Выберите язык"
-    }
+ en={open="Open Action Cam X menu",camera="Camera",position="Position",effects="Effects",aimtab="Aim point",presets="Presets",record="Recording",other="Other",enabled="Enable camera",fov="Field of view",attachment="Camera attachment",znear="Near clipping plane",smoothing="Smooth camera angles",smooth_amount="Smoothing amount",draw_body="Show player body",pause_tools="Pause for physgun and toolgun",pos_x="Forward offset",pos_y="Side offset",pos_z="Vertical offset",ang_p="Pitch",ang_y="Yaw",ang_r="Roll",hud="Show full game HUD",overlay="Camera overlay",ratio="Use screen aspect ratio",low_quality="Low quality render",fisheye="Fisheye",sharpness="Sharpness and death noise",aim="Enable aim point",aim_2d="2D aim point",aim_scale="2D scale",aim_style="Style: 1 dot, 2–3 cross",aim_alpha="Opacity",aim_r="Red",aim_g="Green",aim_b="Blue",language="Language",reset="Reset settings",confirm_reset="Reset camera settings?",yes="Yes",cancel="Cancel",save="Save preset",load="Load preset",delete="Delete preset",choose="Choose preset",preset_name="Preset name",auto="Bind preset to weapon",auto_key="Weapon class or hold type",auto_list="Automatic bindings",remove="Remove binding",start="Start recording",start_death="Record until death",stop="Stop recording",record_help="Videos are saved in garrysmod/videos. Recording requires the video module.",attach_help="Choose an attachment from the current player model.",none="No saved presets",refresh="Refresh attachments"},
+ ru={open="Открыть меню Action Cam X",camera="Камера",position="Положение",effects="Эффекты",aimtab="Прицел",presets="Пресеты",record="Запись",other="Прочее",enabled="Включить камеру",fov="Угол обзора",attachment="Точка крепления камеры",znear="Ближняя плоскость отсечения",smoothing="Сглаживание углов камеры",smooth_amount="Сила сглаживания",draw_body="Показывать тело игрока",pause_tools="Пауза с физганом и тулганом",pos_x="Смещение вперёд",pos_y="Смещение в сторону",pos_z="Смещение по высоте",ang_p="Наклон",ang_y="Поворот",ang_r="Крен",hud="Показывать весь HUD игры",overlay="Интерфейс камеры",ratio="Соотношение сторон экрана",low_quality="Низкое качество изображения",fisheye="Рыбий глаз",sharpness="Резкость и помехи при смерти",aim="Включить точку прицеливания",aim_2d="Двумерный прицел",aim_scale="Масштаб 2D прицела",aim_style="Стиль: 1 точка, 2–3 крест",aim_alpha="Непрозрачность",aim_r="Красный",aim_g="Зелёный",aim_b="Синий",language="Язык",reset="Сбросить настройки",confirm_reset="Сбросить настройки камеры?",yes="Да",cancel="Отмена",save="Сохранить пресет",load="Загрузить пресет",delete="Удалить пресет",choose="Выберите пресет",preset_name="Название пресета",auto="Привязать пресет к оружию",auto_key="Класс оружия или hold type",auto_list="Автоматические привязки",remove="Удалить привязку",start="Начать запись",start_death="Запись до смерти",stop="Остановить запись",record_help="Видео сохраняется в garrysmod/videos. Для записи нужен модуль video.",attach_help="Выберите точку крепления текущей модели игрока.",none="Нет сохранённых пресетов",refresh="Обновить точки крепления"}
 }
-
-function ActionCamX.T(key)
-    local lang = ActionCamX.Settings.language:GetString()
-    return (strings[lang] or strings.en)[key] or strings.en[key] or key
-end
+function ActionCamX.T(key) local lang=ActionCamX.Settings.language:GetString() return (strings[lang] or strings.en)[key] or strings.en[key] or key end

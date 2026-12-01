@@ -1,12 +1,14 @@
 # Architecture
 
-Action Cam X is a client-only Garry's Mod addon. `lua/autorun/client/actioncamx.lua` creates the namespace, defines `ActionCamX.Log` with the `[ACX]` prefix, loads modules and logs initialization.
+Action Cam X is a client-only Garry’s Mod addon. `lua/autorun/client/actioncamx.lua` creates the namespace and loads modules in dependency order.
 
-- `lua/actioncamx/settings.lua` defines archived client convars and console commands.
-- `lua/actioncamx/localization.lua` provides English and Russian UI strings through `ActionCamX.T`, with English as the fallback.
-- `lua/actioncamx/postprocess.lua` registers the Q-menu entry and draws a green test indicator when enabled.
-- `lua/actioncamx/ui/components.lua` defines shared fonts, colours and controls.
-- `lua/actioncamx/ui/menu.lua` builds the demonstration page and the language selector. Demo controls do not change the effect.
-- `addon.json` describes the addon; `README.md` documents installation and commands.
+- `settings.lua` owns archived client convars, defaults, bounds and the toggle, menu and reset commands. The menu and console use the same values.
+- `localization.lua` supplies English and Russian labels.
+- `camera.lua` implements the attachment-based `CalcView`, positional and angular offsets, collision, smoothing, body visibility and the optional tool-weapon pause. Missing attachments leave the normal view intact.
+- `postprocess.lua` implements aspect ratio, optional low-resolution rendering, fisheye and sharpening, HUD/overlay, 2D or world-space aim point, and the retained green test indicator. It registers the Q-menu post-process entry with one menu button.
+- `presets.lua` stores settings and weapon class/hold-type bindings in the client DATA directory; weapon class takes precedence. Enable state and language are deliberately excluded from presets.
+- `record.lua` wraps the engine video recorder, captures HUD frames and supports manual or death-triggered stopping.
+- `ui/components.lua` contains shared UI controls; `ui/menu.lua` builds the draggable tabbed settings window, preset management and recording controls.
+- `materials/` contains the lens and crosshair assets from the previous addon.
 
-There is currently no camera implementation.
+The addon does not install server code. The selected camera attachment and video/game events depend on the player model and game environment.

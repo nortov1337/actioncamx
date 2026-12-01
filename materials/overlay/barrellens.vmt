@@ -1,0 +1,16 @@
+"Refract"
+{
+ 	"$model" 1
+	"$nodecal" 1
+	"$REFRACTTINT" "{246 250 255}"
+	"$scale" "[1 1]"
+ 	"$dudvmap" "overlay/barrellens_dudv"
+	"$normalmap" "overlay/barrellens_normal"
+
+	//"Refract_DX60"
+	//{
+	//	"$fallbackmaterial" "overlay/barrellens_dx60"
+	//}
+}
+
+
