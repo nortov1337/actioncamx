@@ -9,7 +9,7 @@ The Axon delta logo in the Axon Body overlay is derived from [Axon Enterprise’
 
 ## Interface types
 
-The Interface tab selects the camera overlay type: Default keeps the original display, Axon Body provides a police body-camera inspired timestamp and recording indicator, and Eyes draws no overlay text and adds adjustable peripheral blur and edge shading. This is an approximation, not a simulation of human vision. The existing Camera overlay, HUD, aspect ratio, low quality, fisheye, and sharpness options work with either type. The choice is saved in presets and can also be set with `actioncamx_interface_type default` or `actioncamx_interface_type axon_body`.
+The Interface tab also offers an optional pause while using the physics gun or tool gun; it is off by default. The Interface tab selects the camera overlay type: Default keeps the original display, Axon Body provides a police body-camera inspired timestamp and recording indicator, and Eyes draws no overlay text and adds adjustable peripheral blur and edge shading. This is an approximation, not a simulation of human vision. The existing Camera overlay, HUD, aspect ratio, low quality, fisheye, and sharpness options work with either type. The choice is saved in presets and can also be set with `actioncamx_interface_type default` or `actioncamx_interface_type axon_body`.
 
 Selecting a different type in the menu applies its recommended settings once; you can change them afterwards. Axon Body and Eyes default to Original resolution (the full screen aspect ratio); when disabled, the image is framed at 4:3. This option controls framing, not the game display resolution. Loading a preset restores its own settings without reapplying type defaults.
 
