@@ -13,7 +13,7 @@ The Interface tab also offers an optional pause while using the physics gun or t
 
 Selecting a different type in the menu applies its recommended settings once; you can change them afterwards. Axon Body and Eyes default to Original resolution (the full screen aspect ratio); when disabled, the image is framed at 4:3. This option controls framing, not the game display resolution. Loading a preset restores its own settings without reapplying type defaults.
 
-Monolithic camera applies low quality, fisheye, sharpening, death noise, color adjustment and eye effects after HUDPaint in PostDrawHUD, so the camera overlay and game HUD drawn there receive the same treatment. UI drawn later by the game or other addons is outside that framebuffer. Quality, lens distortion, sharpening, peripheral blur and its clear area, edge shading, brightness, contrast and saturation are adjustable independently. Death noise and sharpening have separate switches.
+Monolithic camera is temporarily disabled. Other image effects remain available and apply before HUDPaint, so they do not affect the camera overlay or game HUD.
 
 Each type has editable text fields in the Interface tab. Changes apply when you press Enter or leave a field; each type keeps its own text. Use `{date}`, `{time}`, `{timezone}`, `{health}`, and `{recording}` for live values. Recording text is displayed only during recording. Text fields are included in presets and reset along with other settings.
 

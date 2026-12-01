@@ -81,19 +81,23 @@ local function drawLowQuality()
  render.SetMaterial(target.mat) render.DrawScreenQuad()
 end
 hook.Add("RenderScreenspaceEffects", "ActionCamX.Effects", function()
- if not ActionCamX.Active() or S.monolithic:GetBool() then return end
+ if not ActionCamX.Active() then return end
  local x,w = bounds()
  if S.low_quality:GetBool() then drawLowQuality() end
  cam.Start2D() effects(x,w) cam.End2D()
 end)
--- PostDrawHUD runs after HUDPaint and before later overlays and menus.
+-- Remove hooks left by earlier versions during hot reload.
 hook.Remove("PostRender", "ActionCamX.Monolithic")
+hook.Remove("PostDrawHUD", "ActionCamX.Monolithic")
+--[[ Monolithic camera is temporarily disabled.
+PostDrawHUD runs after HUDPaint and before later overlays and menus.
 hook.Add("PostDrawHUD", "ActionCamX.Monolithic", function()
  if not ActionCamX.Active() or not S.monolithic:GetBool() then return end
  local x,w=bounds()
  if S.low_quality:GetBool() then drawLowQuality() end
  cam.Start2D() effects(x,w) cam.End2D()
 end)
+]]
 hook.Add("HUDPaint", "ActionCamX.Display", function()
  if not ActionCamX.Active() then return end
  local x,w=bounds()
