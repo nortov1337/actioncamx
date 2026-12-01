@@ -1,7 +1,7 @@
 local ui = ActionCamX.UI
 local colors = ui.colors
 local menu
-local currentTab = "camera"
+local currentTab = "overview"
 
 local function addTitle(panel, title, description)
     local label = ui.Label(panel, ActionCamX.T(title), "ACX.Title")
@@ -14,42 +14,24 @@ local function addTitle(panel, title, description)
     end
 end
 
-local function addToggle(panel, key, setting)
-    local cvar = ActionCamX.Settings[setting]
-    local button = ui.Toggle(panel, ActionCamX.T(key), cvar:GetBool())
-    button:Dock(TOP)
-    button.DoClick = function() RunConsoleCommand(cvar:GetName(), cvar:GetBool() and "0" or "1") end
-    button.Paint = function(_, w, h)
-        local active = cvar:GetBool()
-        draw.SimpleText(ActionCamX.T(key), "ACX.Body", 0, h / 2, colors.text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
-        surface.SetDrawColor(active and colors.accent or colors.line)
-        surface.DrawRect(w - 38, h / 2 - 9, 38, 18)
-        surface.SetDrawColor(active and colors.background or colors.muted)
-        surface.DrawRect(w - (active and 17 or 35), h / 2 - 6, 12, 12)
-    end
-end
-
-local function addSlider(panel, key, setting, min, max, decimals)
-    local slider = ui.Slider(panel, ActionCamX.T(key), ActionCamX.Settings[setting]:GetFloat())
-    slider:SetMinMax(min, max)
-    slider:SetDecimals(decimals)
-    slider:SetConVar(ActionCamX.Settings[setting]:GetName())
-    slider:Dock(TOP)
-    slider:DockMargin(0, 0, 0, 8)
-end
-
 local function buildPage(panel, tab, refresh)
     panel:Clear()
-    if tab == "camera" then
-        addTitle(panel, "camera", "camera_desc")
-        addToggle(panel, "enabled", "enabled")
-        addToggle(panel, "pause", "tool_pause")
-        addSlider(panel, "fov", "fov", 60, 130, 0)
-    elseif tab == "movement" then
-        addTitle(panel, "movement", "movement_desc")
-        addSlider(panel, "motion", "motion", 0, 2, 2)
-        addSlider(panel, "roll", "roll", 0, 3, 2)
-        addSlider(panel, "smooth", "smooth", 1, 20, 0)
+    if tab == "overview" then
+        addTitle(panel, "overview", "demo_desc")
+        for _, item in ipairs({ { "demo_toggle", true }, { "demo_option", false } }) do
+            local toggle = ui.Toggle(panel, ActionCamX.T(item[1]), item[2])
+            toggle:Dock(TOP)
+        end
+        for _, item in ipairs({ { "demo_intensity", 65 }, { "demo_smooth", 35 } }) do
+            local slider = ui.Slider(panel, ActionCamX.T(item[1]), item[2])
+            slider:Dock(TOP)
+            slider:DockMargin(0, 0, 0, 8)
+        end
+        for index, key in ipairs({ "demo_primary", "demo_button" }) do
+            local button = ui.Button(panel, ActionCamX.T(key), index == 1)
+            button:Dock(TOP)
+            button:DockMargin(0, 0, 0, 8)
+        end
     else
         addTitle(panel, "other")
         local label = ui.Label(panel, ActionCamX.T("language"), "ACX.Body")
@@ -92,7 +74,7 @@ function ActionCamX.OpenMenu()
     content:SetPos(253, 70) content:SetSize(width - 286, height - 94)
     local refresh
     refresh = function() buildPage(content, currentTab, refresh) end
-    for index, tab in ipairs({ "camera", "movement", "other" }) do
+    for index, tab in ipairs({ "overview", "other" }) do
         local button = vgui.Create("DButton", menu)
         button:SetText("") button:SetPos(12, 95 + (index - 1) * 44) button:SetSize(196, 38)
         button:SetCursor("hand")

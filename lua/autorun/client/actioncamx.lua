@@ -8,7 +8,7 @@ include("actioncamx/settings.lua")
 include("actioncamx/localization.lua")
 include("actioncamx/ui/components.lua")
 include("actioncamx/ui/menu.lua")
-include("actioncamx/camera.lua")
+hook.Remove("CalcView", "ActionCamX.Camera")
 include("actioncamx/postprocess.lua")
 
 ActionCamX.Log("Addon initialized")
