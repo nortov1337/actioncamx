@@ -1,6 +1,6 @@
 local ui, S = ActionCamX.UI, ActionCamX.Settings
 local colors = ui.colors
-local menu, currentTab = nil, "camera"
+local menu, refreshMenu, currentTab = nil, nil, "camera"
 local pages = {
  camera={{"bool","enabled"},{"slider","fov"},{"attachment"},{"slider","znear"},{"bool","smoothing"},{"slider","smooth_amount"},{"bool","draw_body"},{"bool","pause_tools"}},
  position={{"slider","pos_x"},{"slider","pos_y"},{"slider","pos_z"},{"slider","ang_p"},{"slider","ang_y"},{"slider","ang_r"}},
@@ -46,7 +46,7 @@ local function build(panel, tab, refresh)
   addButton(panel,"start_death",function() ActionCamX.StartRecording("death") end)
   addButton(panel,"stop",ActionCamX.StopRecording)
  elseif tab == "other" then
-  for _,lang in ipairs({{"English","en"},{"Русский","ru"}}) do local b=ui.Button(panel,lang[1],S.language:GetString()==lang[2]) b:Dock(TOP) b:DockMargin(0,0,0,6) b.DoClick=function() RunConsoleCommand(S.language:GetName(),lang[2]) refresh() end end
+  for _,lang in ipairs({{"English","en"},{"Русский","ru"}}) do local b=ui.Button(panel,lang[1],S.language:GetString()==lang[2]) b:Dock(TOP) b:DockMargin(0,0,0,6) b.DoClick=function() RunConsoleCommand(S.language:GetName(),lang[2]) end end
   addButton(panel,"reset",function() Derma_Query(ActionCamX.T("confirm_reset"),"Action Cam X",ActionCamX.T("yes"),function() RunConsoleCommand("actioncamx_reset") refresh() end,ActionCamX.T("cancel")) end)
  end
 end
@@ -58,6 +58,7 @@ function ActionCamX.OpenMenu()
  local close=ui.Button(menu,"×") close:SetSize(32,32) close:SetPos(width-42,8) close.DoClick=function() menu:Close() end
  local content=vgui.Create("DScrollPanel",menu) content:SetPos(172,48) content:SetSize(width-190,height-62)
  local refresh refresh=function() build(content,currentTab,refresh) end
+ refreshMenu=refresh
  local tabs=vgui.Create("DScrollPanel",menu) tabs:SetPos(8,55) tabs:SetSize(139,height-63)
  for _,tab in ipairs({"camera","position","effects","aimtab","presets","record","other"}) do
   local b=vgui.Create("DButton",tabs) b:SetText("") b:Dock(TOP) b:SetTall(37) b:DockMargin(0,0,0,6) b:SetCursor("hand")
@@ -66,3 +67,6 @@ function ActionCamX.OpenMenu()
  end
  refresh()
 end
+cvars.AddChangeCallback(S.language:GetName(),function()
+ timer.Simple(0,function() if IsValid(menu) and refreshMenu then refreshMenu() end end)
+end,"ActionCamX.MenuLanguage")

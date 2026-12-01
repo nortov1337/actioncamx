@@ -34,7 +34,6 @@ hook.Add("RenderScreenspaceEffects", "ActionCamX.Effects", function()
  if not ActionCamX.Active() then return end
  local x,w = bounds()
  if S.low_quality:GetBool() then render.SetMaterial(rtmat) render.DrawScreenQuadEx(x,0,w,ScrH()) end
- if S.aim:GetBool() and S.aim_2d:GetBool() then local pos=traceAim().HitPos:ToScreen() if pos.visible then aim(pos.x,pos.y,S.aim_scale:GetFloat()) end end
  if S.fisheye:GetBool() then render.UpdateScreenEffectTexture() lens:SetFloat("$refractamount",-0.065) lens:SetInt("$ignorez",1) render.SetMaterial(lens) render.DrawScreenQuadEx(x,0,w,ScrH()) end
  if S.sharpness:GetBool() then DrawSharpen(0.5,3) if not LocalPlayer():Alive() then DrawMaterialOverlay("effects/tvscreen_noise002a",0) end end
 end)
@@ -48,6 +47,7 @@ hook.Add("HUDPaint", "ActionCamX.Display", function()
   draw.SimpleText("▰ "..math.floor(hp*100).."%", "ACX.Overlay",x+w-15,15,hp <= 0.25 and Color(255,35,35) or color_white,TEXT_ALIGN_RIGHT)
   if ActionCamX.Recording then draw.SimpleText("● REC", "ACX.Overlay",x+w-15,52,Color(255,35,35),TEXT_ALIGN_RIGHT) end
  end
+ if S.aim:GetBool() and S.aim_2d:GetBool() then local pos=traceAim().HitPos:ToScreen() if pos.visible then aim(pos.x,pos.y,S.aim_scale:GetFloat()) end end
 end)
 hook.Add("HUDShouldDraw", "ActionCamX.HUD", function(name)
  if not ActionCamX.Active() or S.hud:GetBool() then return end
