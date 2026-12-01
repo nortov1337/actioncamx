@@ -58,8 +58,9 @@ function ActionCamX.OpenMenu()
  local close=ui.Button(menu,"×") close:SetSize(32,32) close:SetPos(width-42,8) close.DoClick=function() menu:Close() end
  local content=vgui.Create("DScrollPanel",menu) content:SetPos(172,48) content:SetSize(width-190,height-62)
  local refresh refresh=function() build(content,currentTab,refresh) end
- for index,tab in ipairs({"camera","position","effects","aimtab","presets","record","other"}) do
-  local b=vgui.Create("DButton",menu) b:SetText("") b:SetPos(8,55+(index-1)*43) b:SetSize(139,37) b:SetCursor("hand")
+ local tabs=vgui.Create("DScrollPanel",menu) tabs:SetPos(8,55) tabs:SetSize(139,height-63)
+ for _,tab in ipairs({"camera","position","effects","aimtab","presets","record","other"}) do
+  local b=vgui.Create("DButton",tabs) b:SetText("") b:Dock(TOP) b:SetTall(37) b:DockMargin(0,0,0,6) b:SetCursor("hand")
   b.Paint=function(self,w,h) if currentTab==tab or self:IsHovered() then surface.SetDrawColor(colors.panel) surface.DrawRect(0,0,w,h) end draw.SimpleText(ActionCamX.T(tab),"ACX.Body",10,h/2,currentTab==tab and colors.accent or colors.text,TEXT_ALIGN_LEFT,TEXT_ALIGN_CENTER) end
   b.DoClick=function() currentTab=tab refresh() end
  end

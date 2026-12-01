@@ -8,7 +8,7 @@ Action Cam X is a client-only Garry’s Mod addon. `lua/autorun/client/actioncam
 - `postprocess.lua` implements aspect ratio, optional low-resolution rendering, fisheye and sharpening, HUD/overlay, 2D or world-space aim point, and the retained green test indicator. It registers the Q-menu post-process entry with one menu button.
 - `presets.lua` stores settings and weapon class/hold-type bindings in the client DATA directory; weapon class takes precedence. Enable state and language are deliberately excluded from presets.
 - `record.lua` wraps the engine video recorder, captures HUD frames and supports manual or death-triggered stopping.
-- `ui/components.lua` contains shared UI controls; `ui/menu.lua` builds the draggable tabbed settings window, preset management and recording controls.
+- `ui/components.lua` contains shared UI controls; `ui/menu.lua` builds the draggable settings window with a scrollable tab list and content, preset management and recording controls.
 - `materials/` contains the lens and crosshair assets from the previous addon.
 
 The addon does not install server code. The selected camera attachment and video/game events depend on the player model and game environment.

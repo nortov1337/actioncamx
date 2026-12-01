@@ -2,7 +2,7 @@ local defs = {
  enabled={"0",0,1}, language={"en"}, fov={"110",15,179}, attachment={"forward"},
  pos_x={"5",-50,50}, pos_y={"0",-50,50}, pos_z={"8",-50,50},
  ang_p={"0",-180,180}, ang_y={"0",-180,180}, ang_r={"0",-180,180}, znear={"2",0.01,25},
- smoothing={"1",0,1}, smooth_amount={"0.95",0,0.999}, draw_body={"1",0,1}, pause_tools={"1",0,1},
+ smoothing={"1",0,1}, smooth_amount={"0.95",0,0.999}, draw_body={"1",0,1}, pause_tools={"0",0,1},
  hud={"0",0,1}, overlay={"1",0,1}, ratio={"0",0,1}, low_quality={"0",0,1}, fisheye={"1",0,1}, sharpness={"1",0,1},
  aim={"0",0,1}, aim_2d={"0",0,1}, aim_scale={"0.2",0.05,2}, aim_style={"1",1,3}, aim_alpha={"255",0,255},
  aim_r={"255",0,255}, aim_g={"35",0,255}, aim_b={"35",0,255}
