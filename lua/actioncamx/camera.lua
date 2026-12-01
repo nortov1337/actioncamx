@@ -47,4 +47,3 @@ hook.Add("CalcView", "ActionCamX.Camera", function(ply, origin, angles, fov)
 
     return { origin = viewOrigin, angles = viewAngles, fov = settings.fov:GetFloat(), drawviewer = false }
 end)
-
