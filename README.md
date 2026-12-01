@@ -21,7 +21,7 @@ To add an interface, register an entry in `lua/actioncamx/interfaces.lua` with a
 
 Presets are stored in `garrysmod/data/actioncamx/presets.json`. In the presets tab, you can save, load, or delete a preset and bind it to a weapon class or hold type. Weapon classes take priority. Bindings persist between sessions.
 
-Recordings are saved as WebM files in `garrysmod/videos` and require the game's `video` module. The record-until-death mode stops recording two seconds after death. Game event availability may depend on the game mode.
+Recordings are saved as WebM files in `garrysmod/videos` and require the game's `video` module. The output is approximately half the screen resolution, with its width aligned to 16 pixels and its height adjusted to preserve the aspect ratio. The record-until-death mode stops recording two seconds after death. Game event availability may depend on the game mode.
 
 Console commands:
 

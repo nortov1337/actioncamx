@@ -6,3 +6,5 @@ The menu is built in `lua/actioncamx/ui/menu.lua` from localized settings and Co
 
 The Post Process menu entry is registered in `lua/actioncamx/postprocess.lua` and uses `materials/actioncamx/postprocess.png` as its icon.
 The menu observes the enabled ConVar and opens on a transition from disabled to enabled.
+
+Recording in `lua/actioncamx/record.lua` captures the final screen in `DrawOverlay`. Its output width is aligned down to a multiple of 16 to avoid corrupted video rows; height follows the screen aspect ratio and is even for the encoder. Recordings are finished manually, on shutdown, or two seconds after a death event in death mode.
