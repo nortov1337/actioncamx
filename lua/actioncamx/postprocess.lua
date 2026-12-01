@@ -48,7 +48,6 @@ hook.Add("HUDPaint", "ActionCamX.Display", function()
   draw.SimpleText("▰ "..math.floor(hp*100).."%", "ACX.Overlay",x+w-15,15,hp <= 0.25 and Color(255,35,35) or color_white,TEXT_ALIGN_RIGHT)
   if ActionCamX.Recording then draw.SimpleText("● REC", "ACX.Overlay",x+w-15,52,Color(255,35,35),TEXT_ALIGN_RIGHT) end
  end
- surface.SetDrawColor(92,255,123,255) surface.DrawRect(24,24,32,18)
 end)
 hook.Add("HUDShouldDraw", "ActionCamX.HUD", function(name)
  if not ActionCamX.Active() or S.hud:GetBool() then return end
