@@ -4,7 +4,7 @@ local menu, refreshMenu, currentTab = nil, nil, "camera"
 local pages = {
  camera={{"bool","enabled"},{"slider","fov"},{"attachment"},{"slider","znear"},{"bool","smoothing"},{"slider","smooth_amount"},{"bool","draw_body"},{"bool","pause_tools"}},
  position={{"slider","pos_x"},{"slider","pos_y"},{"slider","pos_z"},{"slider","ang_p"},{"slider","ang_y"},{"slider","ang_r"}},
- interface={{"interface_type"},{"bool","hud"},{"bool","overlay"},{"bool","ratio"},{"bool","low_quality"},{"bool","fisheye"},{"bool","sharpness"}},
+ interface={{"interface_type"},{"bool","hud"},{"bool","overlay"},{"bool","ratio"},{"bool","monolithic"},{"bool","low_quality"},{"slider","quality_scale"},{"bool","fisheye"},{"slider","fisheye_amount"},{"bool","sharpness"},{"slider","sharpen_strength"},{"slider","sharpen_distance"},{"bool","death_noise"},{"bool","eye_blur"},{"slider","eye_blur_strength"},{"slider","eye_clear_area"},{"slider","vignette"},{"slider","brightness"},{"slider","contrast"},{"slider","saturation"}},
  aimtab={{"bool","aim"},{"bool","aim_2d"},{"slider","aim_scale"},{"slider","aim_style"},{"slider","aim_alpha"},{"slider","aim_r"},{"slider","aim_g"},{"slider","aim_b"}}
 }
 local function addButton(panel, label, fn)
@@ -20,20 +20,20 @@ local function build(panel, tab, refresh)
    local combo=vgui.Create("DComboBox",panel) combo:Dock(TOP) combo:SetTall(28) combo:DockMargin(0,4,0,8)
    local selected=ActionCamX.GetInterface() combo:SetValue(ActionCamX.T(selected.label))
    for _,interface in ipairs(ActionCamX.Interfaces) do combo:AddChoice(ActionCamX.T(interface.label),interface.id) end
-   combo.OnSelect=function(_,_,_,id) RunConsoleCommand(S.interface_type:GetName(),id) end
+   combo.OnSelect=function(_,_,_,id) if id ~= S.interface_type:GetString() then ActionCamX.SelectInterface(id) end end
    for _,field in ipairs(selected.textFields or {}) do
     local fieldLabel=ui.Label(panel,ActionCamX.T(field.label),"ACX.Body") fieldLabel:Dock(TOP)
     local entry=vgui.Create("DTextEntry",panel) entry:Dock(TOP) entry:SetTall(28) entry:DockMargin(0,4,0,8) entry:SetValue(S[field.key]:GetString())
     local function saveText(self) if self:GetValue() ~= S[field.key]:GetString() then RunConsoleCommand(S[field.key]:GetName(),self:GetValue()) end end
     entry.OnEnter=saveText entry.OnLoseFocus=saveText
    end
-   local help=ui.Label(panel,ActionCamX.T("text_help"),"ACX.Small",colors.muted) help:SetWrap(true) help:SetTall(38) help:Dock(TOP) help:DockMargin(0,0,0,8)
+   if selected.textFields and #selected.textFields > 0 then local help=ui.Label(panel,ActionCamX.T("text_help"),"ACX.Small",colors.muted) help:SetWrap(true) help:SetTall(38) help:Dock(TOP) help:DockMargin(0,0,0,8) end
   elseif kind == "bool" then
    local cv=S[key] local b=ui.Toggle(panel,ActionCamX.T(key),cv:GetBool()) b:Dock(TOP)
    b.DoClick=function() RunConsoleCommand(cv:GetName(),cv:GetBool() and "0" or "1") end
    b.Paint=function(_,w,h) draw.SimpleText(ActionCamX.T(key),"ACX.Body",0,h/2,colors.text,TEXT_ALIGN_LEFT,TEXT_ALIGN_CENTER) surface.SetDrawColor(cv:GetBool() and colors.accent or colors.line) surface.DrawRect(w-38,h/2-9,38,18) surface.SetDrawColor(cv:GetBool() and colors.background or colors.muted) surface.DrawRect(w-(cv:GetBool() and 17 or 35),h/2-6,12,12) end
   elseif kind == "slider" then
-   local def=ActionCamX.Definitions[key] local slider=ui.Slider(panel,ActionCamX.T(key),S[key]:GetFloat()) slider:SetMinMax(def[2],def[3]) slider:SetDecimals((key == "smooth_amount" and 3) or ((key == "znear" or key == "aim_scale" or key:sub(1,4)=="pos_" or key:sub(1,4)=="ang_") and 2 or 0)) slider:SetConVar(S[key]:GetName()) slider:Dock(TOP) slider:DockMargin(0,0,0,6)
+   local def=ActionCamX.Definitions[key] local slider=ui.Slider(panel,ActionCamX.T(key),S[key]:GetFloat()) slider:SetMinMax(def[2],def[3]) slider:SetDecimals(((key == "smooth_amount" or key == "fisheye_amount") and 3) or ((key == "quality_scale" or key == "eye_blur_strength" or key == "eye_clear_area" or key == "vignette" or key == "brightness" or key == "contrast" or key == "saturation" or key == "sharpen_strength" or key == "sharpen_distance" or key == "znear" or key == "aim_scale" or key:sub(1,4)=="pos_" or key:sub(1,4)=="ang_") and 2 or 0)) slider:SetConVar(S[key]:GetName()) slider:Dock(TOP) slider:DockMargin(0,0,0,6)
   elseif kind == "attachment" then
    local label=ui.Label(panel,ActionCamX.T("attachment"),"ACX.Body") label:Dock(TOP)
    local combo=vgui.Create("DComboBox",panel) combo:Dock(TOP) combo:SetTall(28) combo:DockMargin(0,4,0,8) combo:SetValue(S.attachment:GetString())

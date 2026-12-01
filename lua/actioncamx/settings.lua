@@ -4,6 +4,10 @@ local defs = {
  ang_p={"0",-180,180}, ang_y={"0",-180,180}, ang_r={"0",-180,180}, znear={"2",0.01,25},
  smoothing={"1",0,1}, smooth_amount={"0.95",0,0.999}, draw_body={"1",0,1}, pause_tools={"0",0,1},
  interface_type={"default"}, hud={"0",0,1}, overlay={"1",0,1}, ratio={"0",0,1}, low_quality={"0",0,1}, fisheye={"1",0,1}, sharpness={"1",0,1},
+ death_noise={"1",0,1}, monolithic={"0",0,1}, quality_scale={"0.5",0.2,1},
+ fisheye_amount={"0.065",0,0.2}, sharpen_strength={"0.5",0,2}, sharpen_distance={"3",0,10},
+ eye_blur={"1",0,1}, eye_blur_strength={"2",0,8}, eye_clear_area={"0.7",0.4,0.95}, vignette={"0.15",0,1},
+ brightness={"0",-0.5,0.5}, contrast={"1",0,2}, saturation={"1",0,2},
  aim={"0",0,1}, aim_2d={"0",0,1}, aim_scale={"0.2",0.05,2}, aim_style={"1",1,3}, aim_alpha={"255",0,255},
  aim_r={"255",0,255}, aim_g={"35",0,255}, aim_b={"35",0,255}
 }
