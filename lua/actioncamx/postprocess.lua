@@ -3,7 +3,6 @@ local lens = Material("overlay/barrellens")
 local sights = {Material("action_cam_crosshairs/crosshair1.png"), Material("action_cam_crosshairs/crosshair2.png")}
 local rt = GetRenderTarget("actioncamx_lowquality", 1280, 1024)
 local rtmat = CreateMaterial("actioncamx_lowquality_mat", "UnlitGeneric", { ["$basetexture"] = rt:GetName() })
-surface.CreateFont("ACX.Overlay", {font="Arial", size=32, weight=800, extended=true})
 local function bounds()
  local w = S.ratio:GetBool() and ScrW() or math.min(ScrW(), ScrH() * 4 / 3)
  return (ScrW()-w)/2, w
@@ -42,10 +41,7 @@ hook.Add("HUDPaint", "ActionCamX.Display", function()
  local x,w=bounds()
  if x > 0 then surface.SetDrawColor(0,0,0,255) surface.DrawRect(0,0,x,ScrH()) surface.DrawRect(x+w,0,x,ScrH()) end
  if S.overlay:GetBool() then
-  local ply=LocalPlayer() local hp=math.Clamp(ply:Health()/math.max(ply:GetMaxHealth(),1),0,1)
-  draw.SimpleText(os.date("%x %X"),"ACX.Overlay",x+15,15,color_white)
-  draw.SimpleText("▰ "..math.floor(hp*100).."%", "ACX.Overlay",x+w-15,15,hp <= 0.25 and Color(255,35,35) or color_white,TEXT_ALIGN_RIGHT)
-  if ActionCamX.Recording then draw.SimpleText("● REC", "ACX.Overlay",x+w-15,52,Color(255,35,35),TEXT_ALIGN_RIGHT) end
+  ActionCamX.GetInterface().draw(x,w,ScrH())
  end
  if S.aim:GetBool() and S.aim_2d:GetBool() then local pos=traceAim().HitPos:ToScreen() if pos.visible then aim(pos.x,pos.y,S.aim_scale:GetFloat()) end end
 end)

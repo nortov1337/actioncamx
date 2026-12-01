@@ -2,7 +2,14 @@
 
 A client-side Garry's Mod addon with a camera attached to your player model, action camera effects, an aim point, recording, and presets. Copy the folder to `garrysmod/addons`. In the Q menu, open Post Process → Shaders → Action Cam X and click the menu button. Drag the top of the window to move it.
 
-Settings are organized into tabs for the camera and smoothing, position and angles, effects and HUD, aim point, presets, recording, and language. The tab list can be scrolled. Attachments depend on the player model; refresh the list after changing models. Pausing the camera while holding the physics gun or tool gun is disabled by default and can be enabled in settings. Previously saved values are preserved.
+Settings are organized into tabs for the camera and smoothing, position and angles, interface and image effects, aim point, presets, recording, and language. The tab list can be scrolled. Attachments depend on the player model; refresh the list after changing models. Pausing the camera while holding the physics gun or tool gun is disabled by default and can be enabled in settings. Previously saved values are preserved.
+
+
+## Interface types
+
+The Interface tab selects the camera overlay type: Default keeps the original display, while Axon Body provides a police body-camera inspired timestamp and recording indicator. The existing Camera overlay, HUD, aspect ratio, low quality, fisheye, and sharpness options work with either type. The choice is saved in presets and can also be set with `actioncamx_interface_type default` or `actioncamx_interface_type axon_body`.
+
+To add an interface, register an entry in `lua/actioncamx/interfaces.lua` with a stable `id`, a localized `label` key, and a `draw(x, w, h)` function. Add its label to both languages in `localization.lua`. Draw within the supplied image bounds and use the existing settings and recording state rather than hardcoding settings or changing them when switching types. The menu, preset persistence, and fallback to Default are shared; add new configurable settings to the common settings and menu when needed.
 
 Presets are stored in `garrysmod/data/actioncamx/presets.json`. In the presets tab, you can save, load, or delete a preset and bind it to a weapon class or hold type. Weapon classes take priority. Bindings persist between sessions.
 

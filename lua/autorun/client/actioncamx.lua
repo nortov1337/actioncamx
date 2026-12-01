@@ -2,6 +2,7 @@ ActionCamX = ActionCamX or {}
 function ActionCamX.Log(message) print("[ACX] " .. tostring(message)) end
 include("actioncamx/settings.lua")
 include("actioncamx/localization.lua")
+include("actioncamx/interfaces.lua")
 include("actioncamx/presets.lua")
 include("actioncamx/record.lua")
 include("actioncamx/ui/components.lua")

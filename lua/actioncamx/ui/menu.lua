@@ -4,7 +4,7 @@ local menu, refreshMenu, currentTab = nil, nil, "camera"
 local pages = {
  camera={{"bool","enabled"},{"slider","fov"},{"attachment"},{"slider","znear"},{"bool","smoothing"},{"slider","smooth_amount"},{"bool","draw_body"},{"bool","pause_tools"}},
  position={{"slider","pos_x"},{"slider","pos_y"},{"slider","pos_z"},{"slider","ang_p"},{"slider","ang_y"},{"slider","ang_r"}},
- effects={{"bool","hud"},{"bool","overlay"},{"bool","ratio"},{"bool","low_quality"},{"bool","fisheye"},{"bool","sharpness"}},
+ interface={{"interface_type"},{"bool","hud"},{"bool","overlay"},{"bool","ratio"},{"bool","low_quality"},{"bool","fisheye"},{"bool","sharpness"}},
  aimtab={{"bool","aim"},{"bool","aim_2d"},{"slider","aim_scale"},{"slider","aim_style"},{"slider","aim_alpha"},{"slider","aim_r"},{"slider","aim_g"},{"slider","aim_b"}}
 }
 local function addButton(panel, label, fn)
@@ -15,7 +15,13 @@ local function build(panel, tab, refresh)
  local title=ui.Label(panel,ActionCamX.T(tab),"ACX.Title") title:Dock(TOP) title:DockMargin(0,0,0,12)
  for _, item in ipairs(pages[tab] or {}) do
   local kind,key=item[1],item[2]
-  if kind == "bool" then
+  if kind == "interface_type" then
+   local label=ui.Label(panel,ActionCamX.T("interface_type"),"ACX.Body") label:Dock(TOP)
+   local combo=vgui.Create("DComboBox",panel) combo:Dock(TOP) combo:SetTall(28) combo:DockMargin(0,4,0,8)
+   local selected=ActionCamX.GetInterface() combo:SetValue(ActionCamX.T(selected.label))
+   for _,interface in ipairs(ActionCamX.Interfaces) do combo:AddChoice(ActionCamX.T(interface.label),interface.id) end
+   combo.OnSelect=function(_,_,_,id) RunConsoleCommand(S.interface_type:GetName(),id) end
+  elseif kind == "bool" then
    local cv=S[key] local b=ui.Toggle(panel,ActionCamX.T(key),cv:GetBool()) b:Dock(TOP)
    b.DoClick=function() RunConsoleCommand(cv:GetName(),cv:GetBool() and "0" or "1") end
    b.Paint=function(_,w,h) draw.SimpleText(ActionCamX.T(key),"ACX.Body",0,h/2,colors.text,TEXT_ALIGN_LEFT,TEXT_ALIGN_CENTER) surface.SetDrawColor(cv:GetBool() and colors.accent or colors.line) surface.DrawRect(w-38,h/2-9,38,18) surface.SetDrawColor(cv:GetBool() and colors.background or colors.muted) surface.DrawRect(w-(cv:GetBool() and 17 or 35),h/2-6,12,12) end
@@ -60,7 +66,7 @@ function ActionCamX.OpenMenu()
  local refresh refresh=function() build(content,currentTab,refresh) end
  refreshMenu=refresh
  local tabs=vgui.Create("DScrollPanel",menu) tabs:SetPos(8,55) tabs:SetSize(139,height-63)
- for _,tab in ipairs({"camera","position","effects","aimtab","presets","record","other"}) do
+ for _,tab in ipairs({"camera","position","interface","aimtab","presets","record","other"}) do
   local b=vgui.Create("DButton",tabs) b:SetText("") b:Dock(TOP) b:SetTall(37) b:DockMargin(0,0,0,6) b:SetCursor("hand")
   b.Paint=function(self,w,h) if currentTab==tab or self:IsHovered() then surface.SetDrawColor(colors.panel) surface.DrawRect(0,0,w,h) end draw.SimpleText(ActionCamX.T(tab),"ACX.Body",10,h/2,currentTab==tab and colors.accent or colors.text,TEXT_ALIGN_LEFT,TEXT_ALIGN_CENTER) end
   b.DoClick=function() currentTab=tab refresh() end
@@ -70,3 +76,7 @@ end
 cvars.AddChangeCallback(S.language:GetName(),function()
  timer.Simple(0,function() if IsValid(menu) and refreshMenu then refreshMenu() end end)
 end,"ActionCamX.MenuLanguage")
+
+cvars.AddChangeCallback(S.interface_type:GetName(),function()
+ timer.Simple(0,function() if IsValid(menu) and refreshMenu and currentTab == "interface" then refreshMenu() end end)
+end,"ActionCamX.MenuInterfaceType")
