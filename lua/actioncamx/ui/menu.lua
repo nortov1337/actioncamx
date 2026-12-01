@@ -21,6 +21,13 @@ local function build(panel, tab, refresh)
    local selected=ActionCamX.GetInterface() combo:SetValue(ActionCamX.T(selected.label))
    for _,interface in ipairs(ActionCamX.Interfaces) do combo:AddChoice(ActionCamX.T(interface.label),interface.id) end
    combo.OnSelect=function(_,_,_,id) RunConsoleCommand(S.interface_type:GetName(),id) end
+   for _,field in ipairs(selected.textFields or {}) do
+    local fieldLabel=ui.Label(panel,ActionCamX.T(field.label),"ACX.Body") fieldLabel:Dock(TOP)
+    local entry=vgui.Create("DTextEntry",panel) entry:Dock(TOP) entry:SetTall(28) entry:DockMargin(0,4,0,8) entry:SetValue(S[field.key]:GetString())
+    local function saveText(self) if self:GetValue() ~= S[field.key]:GetString() then RunConsoleCommand(S[field.key]:GetName(),self:GetValue()) end end
+    entry.OnEnter=saveText entry.OnLoseFocus=saveText
+   end
+   local help=ui.Label(panel,ActionCamX.T("text_help"),"ACX.Small",colors.muted) help:SetWrap(true) help:SetTall(38) help:Dock(TOP) help:DockMargin(0,0,0,8)
   elseif kind == "bool" then
    local cv=S[key] local b=ui.Toggle(panel,ActionCamX.T(key),cv:GetBool()) b:Dock(TOP)
    b.DoClick=function() RunConsoleCommand(cv:GetName(),cv:GetBool() and "0" or "1") end
