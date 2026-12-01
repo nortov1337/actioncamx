@@ -4,7 +4,7 @@ surface.CreateFont("ACX.Overlay", {font="Arial", size=32, weight=800, extended=t
 surface.CreateFont("ACX.Axon", {font="Arial", size=22, weight=700, extended=true})
 surface.CreateFont("ACX.AxonSmall", {font="Arial", size=16, weight=700, extended=true})
 
--- Text fields are archived convars, so reset and presets work just like other settings.
+-- Text fields are archived convars, so reset works just like other settings.
 local function textField(key, label, default)
  local setting="interface_text_"..key
  ActionCamX.Definitions[setting]={default}
