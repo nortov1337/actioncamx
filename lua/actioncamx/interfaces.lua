@@ -18,11 +18,12 @@ local function formatText(field)
  return (S[field.key]:GetString():gsub("{([%a_]+)}",function(key) return values[key] or "{"..key.."}" end))
 end
 
+-- Axon delta logo, reproduced from the Wikimedia Commons vector listed in README.
+local axonLogo=Material("actioncamx/axon_logo.png", "smooth")
 local function axonIcon(x,y)
- surface.SetDrawColor(255,213,0,255)
- draw.NoTexture()
- surface.DrawPoly({{x=x,y=y+13},{x=x+8,y=y},{x=x+13,y=y+8},{x=x+8,y=y+8},{x=x+5,y=y+13}})
- surface.DrawPoly({{x=x+11,y=y+11},{x=x+15,y=y+11},{x=x+23,y=y+24},{x=x+15,y=y+24},{x=x+12,y=y+19},{x=x+9,y=y+24},{x=x+2,y=y+24}})
+ surface.SetDrawColor(255,255,255,255)
+ surface.SetMaterial(axonLogo)
+ surface.DrawTexturedRect(x,y,26,24)
 end
 
 local defaultText={
@@ -46,7 +47,7 @@ ActionCamX.Interfaces = {
  end},
  {id="axon_body", label="interface_axon", textFields=axonText, draw=function(x,w,h)
   local right=x+w-18
-  axonIcon(right-23,17)
+  axonIcon(right-26,17)
   draw.SimpleText(formatText(axonText[1]),"ACX.Axon",right-32,14,color_white,TEXT_ALIGN_RIGHT)
   draw.SimpleText(formatText(axonText[2]),"ACX.AxonSmall",right-32,39,color_white,TEXT_ALIGN_RIGHT)
   if ActionCamX.Recording then draw.SimpleText(formatText(axonText[3]),"ACX.AxonSmall",right-32,59,Color(255,60,60),TEXT_ALIGN_RIGHT) end

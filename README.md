@@ -5,6 +5,8 @@ A client-side Garry's Mod addon with a camera attached to your player model, act
 Settings are organized into tabs for the camera and smoothing, position and angles, interface and image effects, aim point, presets, recording, and language. The tab list can be scrolled. Attachments depend on the player model; refresh the list after changing models. Pausing the camera while holding the physics gun or tool gun is disabled by default and can be enabled in settings. Previously saved values are preserved.
 
 
+The Axon delta logo in the Axon Body overlay is derived from [Axon Enterprise’s logo on Wikimedia Commons](https://commons.wikimedia.org/wiki/File:AXON_Company_logo.svg); Axon is a trademark of Axon Enterprise, Inc.
+
 ## Interface types
 
 The Interface tab selects the camera overlay type: Default keeps the original display, while Axon Body provides a police body-camera inspired timestamp and recording indicator. The existing Camera overlay, HUD, aspect ratio, low quality, fisheye, and sharpness options work with either type. The choice is saved in presets and can also be set with `actioncamx_interface_type default` or `actioncamx_interface_type axon_body`.
