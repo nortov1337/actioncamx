@@ -70,31 +70,27 @@ local function effects(x,w)
  end
  eyeEffects(x,w,ScrH())
 end
-hook.Add("RenderScene", "ActionCamX.LowQuality", function(origin, angles, fov)
- if not ActionCamX.Active() or not S.low_quality:GetBool() or S.monolithic:GetBool() then return end
- local view = hook.Run("CalcView", LocalPlayer(), origin, angles, fov)
- if not view then return end
- local _,w=bounds() local target=qualityTarget(w,ScrH(),"scene")
- render.PushRenderTarget(target.rt) render.RenderView({origin=view.origin,angles=view.angles,fov=view.fov,znear=view.znear,drawviewer=view.drawviewer,x=0,y=0,w=target.w,h=target.h,drawmonitors=true}) render.PopRenderTarget()
-end)
+-- Remove the former scene re-render hook when this file is hot-reloaded.
+hook.Remove("RenderScene", "ActionCamX.LowQuality")
+local function drawLowQuality()
+ local target=qualityTarget(ScrW(),ScrH(),"frame")
+ render.UpdateScreenEffectTexture()
+ render.PushRenderTarget(target.rt)
+ render.SetMaterial(screenTexture) render.DrawScreenQuad()
+ render.PopRenderTarget()
+ render.SetMaterial(target.mat) render.DrawScreenQuad()
+end
 hook.Add("RenderScreenspaceEffects", "ActionCamX.Effects", function()
  if not ActionCamX.Active() or S.monolithic:GetBool() then return end
  local x,w = bounds()
- if S.low_quality:GetBool() then local target=qualityTarget(w,ScrH(),"scene") render.SetMaterial(target.mat) render.DrawScreenQuadEx(x,0,w,ScrH()) end
+ if S.low_quality:GetBool() then drawLowQuality() end
  cam.Start2D() effects(x,w) cam.End2D()
 end)
 -- PostRender follows HUDPaint: the captured framebuffer includes the game HUD and overlay.
 hook.Add("PostRender", "ActionCamX.Monolithic", function()
  if not ActionCamX.Active() or not S.monolithic:GetBool() then return end
  local x,w=bounds()
- if S.low_quality:GetBool() then
-  local target=qualityTarget(ScrW(),ScrH(),"frame")
-  render.UpdateScreenEffectTexture()
-  render.PushRenderTarget(target.rt) cam.Start2D()
-  surface.SetDrawColor(255,255,255,255) surface.SetMaterial(screenTexture) surface.DrawTexturedRect(0,0,target.w,target.h)
-  cam.End2D() render.PopRenderTarget()
-  render.SetMaterial(target.mat) render.DrawScreenQuad()
- end
+ if S.low_quality:GetBool() then drawLowQuality() end
  cam.Start2D() effects(x,w) cam.End2D()
 end)
 hook.Add("HUDPaint", "ActionCamX.Display", function()
