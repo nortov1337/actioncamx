@@ -63,6 +63,16 @@ local function build(panel, tab, refresh)
   addButton(panel,"start",function() ActionCamX.StartRecording() end)
   addButton(panel,"start_death",function() ActionCamX.StartRecording("death") end)
   addButton(panel,"stop",ActionCamX.StopRecording)
+
+  local status=vgui.Create("DPanel",panel)
+  status:Dock(TOP)
+  status:SetTall(28)
+  status:SetMouseInputEnabled(false)
+  status.Paint=function(_,_,h)
+   if not ActionCamX.Recording then return end
+   draw.RoundedBox(6, 0, h / 2 - 6, 12, 12, colors.accent)
+   draw.SimpleText(ActionCamX.T("record_active"), "ACX.Body", 20, h / 2, colors.text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+  end
  elseif tab == "other" then
   for _,lang in ipairs({{"English","en"},{"Русский","ru"}}) do local b=ui.Button(panel,lang[1],S.language:GetString()==lang[2]) b:Dock(TOP) b:DockMargin(0,0,0,6) b.DoClick=function() RunConsoleCommand(S.language:GetName(),lang[2]) end end
   addButton(panel,"reset",function() Derma_Query(ActionCamX.T("confirm_reset"),"Action Cam X",ActionCamX.T("yes"),function() RunConsoleCommand("actioncamx_reset") refresh() end,ActionCamX.T("cancel")) end)

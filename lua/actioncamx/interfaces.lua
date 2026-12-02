@@ -11,7 +11,7 @@ end
 
 local function formatText(field)
  local health=math.floor(math.Clamp(LocalPlayer():Health()/math.max(LocalPlayer():GetMaxHealth(),1),0,1)*100)
- local values={date=os.date("%Y-%m-%d"),time=os.date("%H:%M:%S"),timezone=os.date("%z"),health=tostring(health),recording=ActionCamX.Recording and "REC" or ""}
+ local values={date=os.date("%Y-%m-%d"),time=os.date("%H:%M:%S"),timezone=os.date("%z"),health=tostring(health),recording=""}
  return (S[field.key]:GetString():gsub("{([%a_]+)}",function(key) return values[key] or "{"..key.."}" end))
 end
 
@@ -25,13 +25,11 @@ end
 
 local defaultText={
  textField("default_date","text_date"),
- textField("default_health","text_health"),
- textField("default_recording","text_recording")
+ textField("default_health","text_health")
 }
 local axonText={
  textField("axon_date","text_date"),
- textField("axon_device","text_device"),
- textField("axon_recording","text_recording")
+ textField("axon_device","text_device")
 }
 
 -- Each type declares its editable text fields and draws inside the image bounds.
@@ -40,14 +38,12 @@ ActionCamX.Interfaces = {
   local ply=LocalPlayer() local hp=math.Clamp(ply:Health()/math.max(ply:GetMaxHealth(),1),0,1)
   draw.SimpleText(formatText(defaultText[1]),"ACX.Overlay",x+15,15,color_white)
   draw.SimpleText(formatText(defaultText[2]),"ACX.Overlay",x+w-15,15,hp <= 0.25 and Color(255,35,35) or color_white,TEXT_ALIGN_RIGHT)
-  if ActionCamX.Recording then draw.SimpleText(formatText(defaultText[3]),"ACX.Overlay",x+w-15,52,Color(255,35,35),TEXT_ALIGN_RIGHT) end
  end},
  {id="axon_body", label="interface_axon", defaults={pos_z="-5",ratio="1",fisheye="0",sharpness="1",low_quality="0",death_noise="1"}, textFields=axonText, draw=function(x,w,h)
   local right=x+w-18
   axonIcon(right-26,17)
   draw.SimpleText(formatText(axonText[1]),"ACX.Axon",right-32,14,color_white,TEXT_ALIGN_RIGHT)
   draw.SimpleText(formatText(axonText[2]),"ACX.AxonSmall",right-32,39,color_white,TEXT_ALIGN_RIGHT)
-  if ActionCamX.Recording then draw.SimpleText(formatText(axonText[3]),"ACX.AxonSmall",right-32,59,Color(255,60,60),TEXT_ALIGN_RIGHT) end
  end},
  {id="eyes", label="interface_eyes", defaults={pos_z="3",ratio="1",fisheye="0",sharpness="0",low_quality="0",death_noise="0",eye_blur="1"}, draw=function() end}
 }
