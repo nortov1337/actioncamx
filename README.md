@@ -34,4 +34,4 @@ Console commands:
 
 Other settings are also available as `actioncamx_*` console variables and are linked to the menu controls.
 
-The Position tab uses a roll scale centered approximately on a level camera for the default attachment. Its default is 0 degrees. Enable Fixed roll to apply the selected roll in world space, independent of weapon animations. Without it, roll follows the model attachment and may vary between weapons and models. Camera orientation is calculated in `lua/actioncamx/camera.lua`; settings and preset values are stored as client ConVars.
+The Position tab sets the camera roll in world space, independent of weapon animations. Its default is 0 degrees, keeping the camera level. Camera orientation is calculated in `lua/actioncamx/camera.lua`; settings and preset values are stored as client ConVars.
