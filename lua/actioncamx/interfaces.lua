@@ -36,13 +36,13 @@ local axonText={
 
 -- Each type declares its editable text fields and draws inside the image bounds.
 ActionCamX.Interfaces = {
- {id="default", label="interface_default", defaults={pos_z="8",ratio="0",fisheye="1",sharpness="1",low_quality="0",death_noise="1"}, textFields=defaultText, draw=function(x,w,h)
+ {id="default", label="interface_default", defaults={ratio="0",fisheye="0",sharpness="1",low_quality="0",death_noise="1"}, textFields=defaultText, draw=function(x,w,h)
   local ply=LocalPlayer() local hp=math.Clamp(ply:Health()/math.max(ply:GetMaxHealth(),1),0,1)
   draw.SimpleText(formatText(defaultText[1]),"ACX.Overlay",x+15,15,color_white)
   draw.SimpleText(formatText(defaultText[2]),"ACX.Overlay",x+w-15,15,hp <= 0.25 and Color(255,35,35) or color_white,TEXT_ALIGN_RIGHT)
   if ActionCamX.Recording then draw.SimpleText(formatText(defaultText[3]),"ACX.Overlay",x+w-15,52,Color(255,35,35),TEXT_ALIGN_RIGHT) end
  end},
- {id="axon_body", label="interface_axon", defaults={pos_z="8",ratio="1",fisheye="1",sharpness="1",low_quality="0",death_noise="1"}, textFields=axonText, draw=function(x,w,h)
+ {id="axon_body", label="interface_axon", defaults={pos_z="-5",ratio="1",fisheye="0",sharpness="1",low_quality="0",death_noise="1"}, textFields=axonText, draw=function(x,w,h)
   local right=x+w-18
   axonIcon(right-26,17)
   draw.SimpleText(formatText(axonText[1]),"ACX.Axon",right-32,14,color_white,TEXT_ALIGN_RIGHT)

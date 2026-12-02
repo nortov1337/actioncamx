@@ -38,4 +38,4 @@ The Position tab sets the camera roll in world space, independent of weapon anim
 
 Interface text settings are registered with the other client settings before the overlays and menu are loaded. The shared settings table is retained when settings are reloaded so existing components keep access to the same ConVars.
 
-Choosing an interface type reapplies its specified settings, even when it is already selected. These settings can include any camera option: Eyes sets the vertical offset to 3, while Default and Axon Body set it to 8. Other options not specified by the selected type keep their current values. Loading a saved preset restores its saved settings.
+Choosing an interface type reapplies its specified settings, even when it is already selected. These settings can include any camera option: Eyes sets the vertical offset to 3 and Axon Body sets it to -5; Default leaves it unchanged. Other options not specified by the selected type keep their current values. Loading a saved preset restores its saved settings.
