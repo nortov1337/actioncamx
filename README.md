@@ -7,6 +7,8 @@ Settings are organized into tabs for the camera and smoothing, position and angl
 
 The Axon delta logo in the Axon Body overlay is derived from [Axon Enterprise’s logo on Wikimedia Commons](https://commons.wikimedia.org/wiki/File:AXON_Company_logo.svg); Axon is a trademark of Axon Enterprise, Inc.
 
+The Interface tab also has a **Disable HUD completely** switch, which directly changes `cl_drawhud`. It stays in sync with that console variable and affects the game HUD independently of the camera.
+
 ## Interface types
 
 The Interface tab also offers an optional pause while using the physics gun or tool gun; it is off by default. The Interface tab selects the camera overlay type: Default keeps the original display, Axon Body provides a police body-camera inspired timestamp and recording indicator, and Eyes draws no overlay text and adds adjustable peripheral blur and edge shading. This is an approximation, not a simulation of human vision. The existing Camera overlay, HUD, aspect ratio, low quality, fisheye, and sharpness options work with either type. The choice is saved in presets and can also be set with `actioncamx_interface_type default` or `actioncamx_interface_type axon_body`.

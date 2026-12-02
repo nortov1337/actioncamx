@@ -4,7 +4,7 @@ local menu, refreshMenu, currentTab = nil, nil, "camera"
 local pages = {
  camera={{"bool","enabled"},{"slider","fov"},{"attachment"},{"slider","znear"},{"bool","smoothing"},{"slider","smooth_amount"},{"bool","draw_body"}},
  position={{"slider","pos_x"},{"slider","pos_y"},{"slider","pos_z"},{"slider","ang_p"},{"slider","ang_y"},{"slider","ang_r"}},
- interface={{"interface_type"},{"bool","pause_tools"},{"bool","hud"},{"bool","overlay"},{"bool","ratio"},--[[ {"bool","monolithic"}, ]] {"bool","low_quality"},{"slider","quality_scale"},{"bool","fisheye"},{"slider","fisheye_amount"},{"bool","sharpness"},{"slider","sharpen_strength"},{"slider","sharpen_distance"},{"bool","death_noise"},{"bool","eye_blur"},{"slider","eye_blur_strength"},{"slider","eye_clear_area"},{"slider","vignette"},{"slider","brightness"},{"slider","contrast"},{"slider","saturation"}},
+ interface={{"interface_type"},{"bool","pause_tools"},{"bool","hud"},{"disable_hud"},{"bool","overlay"},{"bool","ratio"},--[[ {"bool","monolithic"}, ]] {"bool","low_quality"},{"slider","quality_scale"},{"bool","fisheye"},{"slider","fisheye_amount"},{"bool","sharpness"},{"slider","sharpen_strength"},{"slider","sharpen_distance"},{"bool","death_noise"},{"bool","eye_blur"},{"slider","eye_blur_strength"},{"slider","eye_clear_area"},{"slider","vignette"},{"slider","brightness"},{"slider","contrast"},{"slider","saturation"}},
  aimtab={{"bool","aim"},{"bool","aim_2d"},{"slider","aim_scale"},{"slider","aim_style"},{"slider","aim_alpha"},{"slider","aim_r"},{"slider","aim_g"},{"slider","aim_b"}}
 }
 local function addButton(panel, label, fn)
@@ -29,9 +29,12 @@ local function build(panel, tab, refresh)
    end
    if selected.textFields and #selected.textFields > 0 then local help=ui.Label(panel,ActionCamX.T("text_help"),"ACX.Small",colors.muted) help:SetWrap(true) help:SetTall(38) help:Dock(TOP) help:DockMargin(0,0,0,8) end
   elseif kind == "bool" then
-   local cv=S[key] local b=ui.Toggle(panel,ActionCamX.T(key),cv:GetBool()) b:Dock(TOP)
+   local cv=S[key] local b=ui.Toggle(panel,ActionCamX.T(key),cv:GetBool(),function() return cv:GetBool() end) b:Dock(TOP)
    b.DoClick=function() RunConsoleCommand(cv:GetName(),cv:GetBool() and "0" or "1") end
-   b.Paint=function(_,w,h) draw.SimpleText(ActionCamX.T(key),"ACX.Body",0,h/2,colors.text,TEXT_ALIGN_LEFT,TEXT_ALIGN_CENTER) draw.RoundedBox(9,w-38,h/2-9,38,18,cv:GetBool() and colors.accent or colors.line) draw.RoundedBox(6,w-(cv:GetBool() and 17 or 35),h/2-6,12,12,cv:GetBool() and colors.text or colors.muted) end
+  elseif kind == "disable_hud" then
+   local cv=GetConVar("cl_drawhud")
+   local b=ui.Toggle(panel,ActionCamX.T("disable_hud"),not cv:GetBool(),function() return not cv:GetBool() end) b:Dock(TOP)
+   b.DoClick=function() RunConsoleCommand("cl_drawhud",cv:GetBool() and "0" or "1") end
   elseif kind == "slider" then
    local def=ActionCamX.Definitions[key] local slider=ui.Slider(panel,ActionCamX.T(key),S[key]:GetFloat()) slider:SetMinMax(def[2],def[3]) slider:SetDecimals(((key == "smooth_amount" or key == "fisheye_amount") and 3) or ((key == "quality_scale" or key == "eye_blur_strength" or key == "eye_clear_area" or key == "vignette" or key == "brightness" or key == "contrast" or key == "saturation" or key == "sharpen_strength" or key == "sharpen_distance" or key == "znear" or key == "aim_scale" or key:sub(1,4)=="pos_" or key:sub(1,4)=="ang_") and 2 or 0)) slider:SetConVar(S[key]:GetName()) slider:Dock(TOP) slider:DockMargin(0,0,0,6)
   elseif kind == "attachment" then
@@ -66,8 +69,8 @@ end
 function ActionCamX.OpenMenu()
  if IsValid(menu) then menu:MakePopup() return end
  local width,height=math.min(700,ScrW()-40),math.min(510,ScrH()-40)
- menu=vgui.Create("DFrame") menu:SetSize(width,height) menu:Center() menu:SetTitle("") menu:ShowCloseButton(false) menu:SetDraggable(true) menu:MakePopup()
- menu.Paint=function(_,w,h) draw.RoundedBox(10,0,0,w,h,colors.line) draw.RoundedBox(9,1,1,w-2,h-2,colors.background) draw.RoundedBoxEx(9,1,1,154,h-2,colors.sidebar,true,false,true,false) surface.SetDrawColor(colors.line) surface.DrawRect(155,1,1,h-2) draw.SimpleText("ACTION CAM", "ACX.Heading", 12, 17, colors.text) surface.SetFont("ACX.Heading") local titleWidth = surface.GetTextSize("ACTION CAM ") draw.SimpleText("X", "ACX.Heading", 12 + titleWidth, 17, colors.accent) end
+ menu=vgui.Create("DFrame") menu:SetSize(width,height) menu:Center() menu:SetTitle("") menu:ShowCloseButton(false) menu:SetDraggable(true) menu:MakePopup() menu:SetAlpha(0) menu:AlphaTo(255,0.2,0)
+ menu.Paint=function(_,w,h) draw.RoundedBox(10,0,0,w,h,colors.line) draw.RoundedBox(9,1,1,w-2,h-2,colors.background) draw.RoundedBoxEx(9,1,1,154,h-2,colors.sidebar,true,false,true,false) surface.SetDrawColor(colors.line) surface.DrawRect(155,1,1,h-2) draw.SimpleText("ACTION CAM", "ACX.Heading", 12, 17, colors.text) surface.SetFont("ACX.Heading") local titleWidth = surface.GetTextSize("ACTION CAM ") draw.SimpleText("X", "ACX.LogoX", 12 + titleWidth, 15, colors.accent) end
  local close=ui.Button(menu,"×") close:SetSize(32,32) close:SetPos(width-42,8) close.DoClick=function() menu:Close() end
  local content=ui.ScrollPanel(menu) content:SetPos(172,48) content:SetSize(width-190,height-62)
  local refresh refresh=function() build(content,currentTab,refresh) end
@@ -75,7 +78,7 @@ function ActionCamX.OpenMenu()
  local tabs=ui.ScrollPanel(menu) tabs:SetPos(8,55) tabs:SetSize(139,height-63)
  for _,tab in ipairs({"camera","position","interface","aimtab","presets","record","other"}) do
   local b=vgui.Create("DButton",tabs) b:SetText("") b:Dock(TOP) b:SetTall(37) b:DockMargin(0,0,0,6) b:SetCursor("hand")
-  b.Paint=function(self,w,h) if currentTab==tab or self:IsHovered() then draw.RoundedBox(6,0,0,w,h,colors.panel) end draw.SimpleText(ActionCamX.T(tab),"ACX.Body",10,h/2,currentTab==tab and colors.accent or colors.text,TEXT_ALIGN_LEFT,TEXT_ALIGN_CENTER) end
+  b.Paint=function(self,w,h) self.fade=Lerp(math.min(FrameTime()*10,1),self.fade or 0,(currentTab==tab or self:IsHovered()) and 1 or 0) draw.RoundedBox(6,0,0,w,h,Color(colors.panel.r,colors.panel.g,colors.panel.b,255*self.fade)) if currentTab==tab then draw.RoundedBox(2,0,8,3,h-16,colors.accent) end draw.SimpleText(ActionCamX.T(tab),"ACX.Body",10,h/2,currentTab==tab and colors.accent or colors.text,TEXT_ALIGN_LEFT,TEXT_ALIGN_CENTER) end
   b.DoClick=function() currentTab=tab refresh() end
  end
  refresh()

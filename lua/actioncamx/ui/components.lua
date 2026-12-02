@@ -12,6 +12,7 @@ ui.colors = {
 }
 
 surface.CreateFont("ACX.Title", { font = "Roboto", size = 26, weight = 800, extended = true })
+surface.CreateFont("ACX.LogoX", { font = "Roboto", size = 22, weight = 800, extended = true })
 surface.CreateFont("ACX.Heading", { font = "Roboto", size = 18, weight = 700, extended = true })
 surface.CreateFont("ACX.Body", { font = "Roboto", size = 16, weight = 500, extended = true })
 surface.CreateFont("ACX.Small", { font = "Roboto", size = 14, weight = 500, extended = true })
@@ -31,24 +32,32 @@ function ui.Button(parent, text, accent)
     button:SetTall(38)
     button:SetCursor("hand")
     button.Paint = function(self, w, h)
-        local color = accent and ui.colors.accent or (self:IsHovered() and ui.colors.line or ui.colors.panel)
+        self.hover = Lerp(math.min(FrameTime() * 10, 1), self.hover or 0, self:IsHovered() and 1 or 0)
+        local base = accent and ui.colors.accent or ui.colors.panel
+        local target = accent and ui.colors.text or ui.colors.line
+        local amount = self.hover * (accent and 0.12 or 1)
+        local color = Color(Lerp(amount, base.r, target.r), Lerp(amount, base.g, target.g), Lerp(amount, base.b, target.b))
         draw.RoundedBox(6, 0, 0, w, h, color)
         draw.SimpleText(text, "ACX.Body", w / 2, h / 2, ui.colors.text, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
     end
     return button
 end
 
-function ui.Toggle(parent, text, initial)
+function ui.Toggle(parent, text, initial, getActive)
     local button = vgui.Create("DButton", parent)
     local active = initial or false
     button:SetText("")
     button:SetTall(40)
     button:SetCursor("hand")
     button.DoClick = function() active = not active end
-    button.Paint = function(_, w, h)
+    button.Paint = function(self, w, h)
+        local enabled = getActive and getActive() or (not getActive and active)
+        self.progress = Lerp(math.min(FrameTime() * 12, 1), self.progress or (enabled and 1 or 0), enabled and 1 or 0)
+        local t = self.progress
+        local color = Color(Lerp(t, ui.colors.line.r, ui.colors.accent.r), Lerp(t, ui.colors.line.g, ui.colors.accent.g), Lerp(t, ui.colors.line.b, ui.colors.accent.b))
         draw.SimpleText(text, "ACX.Body", 0, h / 2, ui.colors.text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
-        draw.RoundedBox(9, w - 38, h / 2 - 9, 38, 18, active and ui.colors.accent or ui.colors.line)
-        draw.RoundedBox(6, w - (active and 17 or 35), h / 2 - 6, 12, 12, active and ui.colors.text or ui.colors.muted)
+        draw.RoundedBox(9, w - 38, h / 2 - 9, 38, 18, color)
+        draw.RoundedBox(6, w - 35 + 18 * t, h / 2 - 6, 12, 12, ui.colors.text)
     end
     return button
 end
