@@ -32,8 +32,7 @@ function ui.Button(parent, text, accent)
     button:SetCursor("hand")
     button.Paint = function(self, w, h)
         local color = accent and ui.colors.accent or (self:IsHovered() and ui.colors.line or ui.colors.panel)
-        surface.SetDrawColor(color)
-        surface.DrawRect(0, 0, w, h)
+        draw.RoundedBox(6, 0, 0, w, h, color)
         draw.SimpleText(text, "ACX.Body", w / 2, h / 2, ui.colors.text, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
     end
     return button
@@ -48,10 +47,8 @@ function ui.Toggle(parent, text, initial)
     button.DoClick = function() active = not active end
     button.Paint = function(_, w, h)
         draw.SimpleText(text, "ACX.Body", 0, h / 2, ui.colors.text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
-        surface.SetDrawColor(active and ui.colors.accent or ui.colors.line)
-        surface.DrawRect(w - 38, h / 2 - 9, 38, 18)
-        surface.SetDrawColor(active and ui.colors.text or ui.colors.muted)
-        surface.DrawRect(w - (active and 17 or 35), h / 2 - 6, 12, 12)
+        draw.RoundedBox(9, w - 38, h / 2 - 9, 38, 18, active and ui.colors.accent or ui.colors.line)
+        draw.RoundedBox(6, w - (active and 17 or 35), h / 2 - 6, 12, 12, active and ui.colors.text or ui.colors.muted)
     end
     return button
 end
@@ -68,12 +65,10 @@ function ui.Slider(parent, text, initial)
     slider.TextArea:SetFont("ACX.Small")
     slider.TextArea:SetTextColor(ui.colors.muted)
     slider.Slider.Paint = function(_, w, h)
-        surface.SetDrawColor(ui.colors.line)
-        surface.DrawRect(0, h / 2 - 2, w, 4)
+        draw.RoundedBox(2, 0, h / 2 - 2, w, 4, ui.colors.line)
     end
     slider.Slider.Knob.Paint = function(_, w, h)
-        surface.SetDrawColor(ui.colors.accent)
-        surface.DrawRect(0, h / 2 - 6, w, 12)
+        draw.RoundedBox(6, 0, h / 2 - 6, w, 12, ui.colors.accent)
     end
     return slider
 end
@@ -88,16 +83,14 @@ end
 function ui.StyleScrollBar(bar)
     bar:SetWide(8)
     bar.Paint = function(_, w, h)
-        surface.SetDrawColor(ui.colors.sidebar)
-        surface.DrawRect(0, 0, w, h)
+        draw.RoundedBox(4, 0, 0, w, h, ui.colors.sidebar)
     end
     bar.btnUp.Paint = function() end
     bar.btnDown.Paint = function() end
     bar.btnUp:SetTall(0)
     bar.btnDown:SetTall(0)
     bar.btnGrip.Paint = function(self, w, h)
-        surface.SetDrawColor(self:IsHovered() and ui.colors.accent or ui.colors.line)
-        surface.DrawRect(1, 0, w - 2, h)
+        draw.RoundedBox(3, 1, 0, w - 2, h, self:IsHovered() and ui.colors.accent or ui.colors.line)
     end
 end
 
@@ -109,10 +102,8 @@ function ui.ComboBox(parent)
     combo:SetContentAlignment(4)
     combo:SetTextInset(10, 0)
     combo.Paint = function(self, w, h)
-        surface.SetDrawColor(self:IsHovered() and ui.colors.line or ui.colors.panel)
-        surface.DrawRect(0, 0, w, h)
-        surface.SetDrawColor(ui.colors.accent)
-        surface.DrawOutlinedRect(0, 0, w, h)
+        draw.RoundedBox(6, 0, 0, w, h, ui.colors.accent)
+        draw.RoundedBox(5, 1, 1, w - 2, h - 2, self:IsHovered() and ui.colors.line or ui.colors.panel)
         draw.SimpleText("▾", "ACX.Body", w - 14, h / 2, ui.colors.accent, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
     end
     combo.DropButton.Paint = function() end
@@ -123,18 +114,15 @@ function ui.ComboBox(parent)
         if not IsValid(self.Menu) then return end
         ui.StyleScrollBar(self.Menu:GetVBar())
         self.Menu.Paint = function(_, w, h)
-            surface.SetDrawColor(ui.colors.background)
-            surface.DrawRect(0, 0, w, h)
-            surface.SetDrawColor(ui.colors.accent)
-            surface.DrawOutlinedRect(0, 0, w, h)
+            draw.RoundedBox(6, 0, 0, w, h, ui.colors.accent)
+            draw.RoundedBox(5, 1, 1, w - 2, h - 2, ui.colors.background)
         end
         for _, option in ipairs(self.Menu:GetCanvas():GetChildren()) do
             if option.SetFont then option:SetFont("ACX.Body") end
             if option.SetTextColor then option:SetTextColor(ui.colors.text) end
             option.Paint = function(item, w, h)
                 if item:IsHovered() then
-                    surface.SetDrawColor(ui.colors.line)
-                    surface.DrawRect(0, 0, w, h)
+                    draw.RoundedBox(5, 1, 1, w - 2, h - 2, ui.colors.line)
                 end
             end
         end

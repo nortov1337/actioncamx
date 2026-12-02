@@ -23,7 +23,7 @@ local function build(panel, tab, refresh)
    combo.OnSelect=function(_,_,_,id) ActionCamX.SelectInterface(id) end
    for _,field in ipairs(selected.textFields or {}) do
     local fieldLabel=ui.Label(panel,ActionCamX.T(field.label),"ACX.Body") fieldLabel:Dock(TOP)
-    local entry=vgui.Create("DTextEntry",panel) entry:Dock(TOP) entry:SetTall(28) entry:DockMargin(0,4,0,8) entry:SetValue(S[field.key]:GetString()) entry:SetFont("ACX.Body") entry:SetTextColor(colors.text) entry:SetCursorColor(colors.accent) entry:SetHighlightColor(colors.accent) entry.Paint=function(self,w,h) surface.SetDrawColor(colors.panel) surface.DrawRect(0,0,w,h) surface.SetDrawColor(colors.line) surface.DrawOutlinedRect(0,0,w,h) self:DrawTextEntryText(colors.text,colors.accent,colors.text) end
+    local entry=vgui.Create("DTextEntry",panel) entry:Dock(TOP) entry:SetTall(28) entry:DockMargin(0,4,0,8) entry:SetValue(S[field.key]:GetString()) entry:SetFont("ACX.Body") entry:SetTextColor(colors.text) entry:SetCursorColor(colors.accent) entry:SetHighlightColor(colors.accent) entry.Paint=function(self,w,h) draw.RoundedBox(6,0,0,w,h,colors.line) draw.RoundedBox(5,1,1,w-2,h-2,colors.panel) self:DrawTextEntryText(colors.text,colors.accent,colors.text) end
     local function saveText(self) if self:GetValue() ~= S[field.key]:GetString() then RunConsoleCommand(S[field.key]:GetName(),self:GetValue()) end end
     entry.OnEnter=saveText entry.OnLoseFocus=saveText
    end
@@ -31,7 +31,7 @@ local function build(panel, tab, refresh)
   elseif kind == "bool" then
    local cv=S[key] local b=ui.Toggle(panel,ActionCamX.T(key),cv:GetBool()) b:Dock(TOP)
    b.DoClick=function() RunConsoleCommand(cv:GetName(),cv:GetBool() and "0" or "1") end
-   b.Paint=function(_,w,h) draw.SimpleText(ActionCamX.T(key),"ACX.Body",0,h/2,colors.text,TEXT_ALIGN_LEFT,TEXT_ALIGN_CENTER) surface.SetDrawColor(cv:GetBool() and colors.accent or colors.line) surface.DrawRect(w-38,h/2-9,38,18) surface.SetDrawColor(cv:GetBool() and colors.text or colors.muted) surface.DrawRect(w-(cv:GetBool() and 17 or 35),h/2-6,12,12) end
+   b.Paint=function(_,w,h) draw.SimpleText(ActionCamX.T(key),"ACX.Body",0,h/2,colors.text,TEXT_ALIGN_LEFT,TEXT_ALIGN_CENTER) draw.RoundedBox(9,w-38,h/2-9,38,18,cv:GetBool() and colors.accent or colors.line) draw.RoundedBox(6,w-(cv:GetBool() and 17 or 35),h/2-6,12,12,cv:GetBool() and colors.text or colors.muted) end
   elseif kind == "slider" then
    local def=ActionCamX.Definitions[key] local slider=ui.Slider(panel,ActionCamX.T(key),S[key]:GetFloat()) slider:SetMinMax(def[2],def[3]) slider:SetDecimals(((key == "smooth_amount" or key == "fisheye_amount") and 3) or ((key == "quality_scale" or key == "eye_blur_strength" or key == "eye_clear_area" or key == "vignette" or key == "brightness" or key == "contrast" or key == "saturation" or key == "sharpen_strength" or key == "sharpen_distance" or key == "znear" or key == "aim_scale" or key:sub(1,4)=="pos_" or key:sub(1,4)=="ang_") and 2 or 0)) slider:SetConVar(S[key]:GetName()) slider:Dock(TOP) slider:DockMargin(0,0,0,6)
   elseif kind == "attachment" then
@@ -67,7 +67,7 @@ function ActionCamX.OpenMenu()
  if IsValid(menu) then menu:MakePopup() return end
  local width,height=math.min(700,ScrW()-40),math.min(510,ScrH()-40)
  menu=vgui.Create("DFrame") menu:SetSize(width,height) menu:Center() menu:SetTitle("") menu:ShowCloseButton(false) menu:SetDraggable(true) menu:MakePopup()
- menu.Paint=function(_,w,h) surface.SetDrawColor(colors.background) surface.DrawRect(0,0,w,h) surface.SetDrawColor(colors.sidebar) surface.DrawRect(0,0,155,h) surface.SetDrawColor(colors.line) surface.DrawOutlinedRect(0,0,w,h) surface.DrawRect(155,0,1,h) draw.SimpleText("ACTION CAM", "ACX.Heading", 12, 17, colors.text) surface.SetFont("ACX.Heading") local titleWidth = surface.GetTextSize("ACTION CAM ") draw.SimpleText("X", "ACX.Heading", 12 + titleWidth, 17, colors.accent) end
+ menu.Paint=function(_,w,h) draw.RoundedBox(10,0,0,w,h,colors.line) draw.RoundedBox(9,1,1,w-2,h-2,colors.background) draw.RoundedBoxEx(9,1,1,154,h-2,colors.sidebar,true,false,true,false) surface.SetDrawColor(colors.line) surface.DrawRect(155,1,1,h-2) draw.SimpleText("ACTION CAM", "ACX.Heading", 12, 17, colors.text) surface.SetFont("ACX.Heading") local titleWidth = surface.GetTextSize("ACTION CAM ") draw.SimpleText("X", "ACX.Heading", 12 + titleWidth, 17, colors.accent) end
  local close=ui.Button(menu,"×") close:SetSize(32,32) close:SetPos(width-42,8) close.DoClick=function() menu:Close() end
  local content=ui.ScrollPanel(menu) content:SetPos(172,48) content:SetSize(width-190,height-62)
  local refresh refresh=function() build(content,currentTab,refresh) end
@@ -75,7 +75,7 @@ function ActionCamX.OpenMenu()
  local tabs=ui.ScrollPanel(menu) tabs:SetPos(8,55) tabs:SetSize(139,height-63)
  for _,tab in ipairs({"camera","position","interface","aimtab","presets","record","other"}) do
   local b=vgui.Create("DButton",tabs) b:SetText("") b:Dock(TOP) b:SetTall(37) b:DockMargin(0,0,0,6) b:SetCursor("hand")
-  b.Paint=function(self,w,h) if currentTab==tab or self:IsHovered() then surface.SetDrawColor(colors.panel) surface.DrawRect(0,0,w,h) end draw.SimpleText(ActionCamX.T(tab),"ACX.Body",10,h/2,currentTab==tab and colors.accent or colors.text,TEXT_ALIGN_LEFT,TEXT_ALIGN_CENTER) end
+  b.Paint=function(self,w,h) if currentTab==tab or self:IsHovered() then draw.RoundedBox(6,0,0,w,h,colors.panel) end draw.SimpleText(ActionCamX.T(tab),"ACX.Body",10,h/2,currentTab==tab and colors.accent or colors.text,TEXT_ALIGN_LEFT,TEXT_ALIGN_CENTER) end
   b.DoClick=function() currentTab=tab refresh() end
  end
  refresh()
