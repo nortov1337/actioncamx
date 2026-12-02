@@ -20,7 +20,7 @@ local function build(panel, tab, refresh)
    local combo=ui.ComboBox(panel) combo:Dock(TOP) combo:SetTall(28) combo:DockMargin(0,4,0,8)
    local selected=ActionCamX.GetInterface() combo:SetValue(ActionCamX.T(selected.label))
    for _,interface in ipairs(ActionCamX.Interfaces) do combo:AddChoice(ActionCamX.T(interface.label),interface.id) end
-   combo.OnSelect=function(_,_,_,id) if id ~= S.interface_type:GetString() then ActionCamX.SelectInterface(id) end end
+   combo.OnSelect=function(_,_,_,id) ActionCamX.SelectInterface(id) end
    for _,field in ipairs(selected.textFields or {}) do
     local fieldLabel=ui.Label(panel,ActionCamX.T(field.label),"ACX.Body") fieldLabel:Dock(TOP)
     local entry=vgui.Create("DTextEntry",panel) entry:Dock(TOP) entry:SetTall(28) entry:DockMargin(0,4,0,8) entry:SetValue(S[field.key]:GetString()) entry:SetFont("ACX.Body") entry:SetTextColor(colors.text) entry:SetCursorColor(colors.accent) entry:SetHighlightColor(colors.accent) entry.Paint=function(self,w,h) surface.SetDrawColor(colors.panel) surface.DrawRect(0,0,w,h) surface.SetDrawColor(colors.line) surface.DrawOutlinedRect(0,0,w,h) self:DrawTextEntryText(colors.text,colors.accent,colors.text) end
