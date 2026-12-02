@@ -33,3 +33,5 @@ Console commands:
 - `actioncamx_language en/ru` — interface language.
 
 Other settings are also available as `actioncamx_*` console variables and are linked to the menu controls.
+
+The Position tab uses a roll scale centered approximately on a level camera for the default attachment. Its default of 20 preserves the previous camera angle. Enable Fixed roll to apply the selected roll in world space, independent of weapon animations. Without it, roll follows the model attachment and may vary between weapons and models. Camera orientation is calculated in `lua/actioncamx/camera.lua`; settings and preset values are stored as client ConVars.
