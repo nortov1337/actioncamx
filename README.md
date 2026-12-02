@@ -35,3 +35,5 @@ Console commands:
 Other settings are also available as `actioncamx_*` console variables and are linked to the menu controls.
 
 The Position tab sets the camera roll in world space, independent of weapon animations. Its default is 0 degrees, keeping the camera level. Camera orientation is calculated in `lua/actioncamx/camera.lua`; settings and preset values are stored as client ConVars.
+
+Interface text settings are registered with the other client settings before the overlays and menu are loaded. The shared settings table is retained when settings are reloaded so existing components keep access to the same ConVars.

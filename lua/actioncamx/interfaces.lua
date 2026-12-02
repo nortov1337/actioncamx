@@ -4,12 +4,9 @@ surface.CreateFont("ACX.Overlay", {font="Arial", size=32, weight=800, extended=t
 surface.CreateFont("ACX.Axon", {font="Arial", size=22, weight=700, extended=true})
 surface.CreateFont("ACX.AxonSmall", {font="Arial", size=16, weight=700, extended=true})
 
--- Text fields are archived convars, so reset and presets work just like other settings.
-local function textField(key, label, default)
- local setting="interface_text_"..key
- ActionCamX.Definitions[setting]={default}
- S[setting]=CreateClientConVar("actioncamx_"..setting,default,true,false,"Action Cam X: "..setting)
- return {key=setting,label=label}
+-- Text settings are registered with the other archived convars.
+local function textField(key, label)
+ return {key="interface_text_"..key,label=label}
 end
 
 local function formatText(field)
@@ -27,14 +24,14 @@ local function axonIcon(x,y)
 end
 
 local defaultText={
- textField("default_date","text_date","{date} {time}"),
- textField("default_health","text_health","▰ {health}%"),
- textField("default_recording","text_recording","● {recording}")
+ textField("default_date","text_date"),
+ textField("default_health","text_health"),
+ textField("default_recording","text_recording")
 }
 local axonText={
- textField("axon_date","text_date","{date} {time} {timezone}"),
- textField("axon_device","text_device","AXON BODY 3  X00000000"),
- textField("axon_recording","text_recording","● {recording}")
+ textField("axon_date","text_date"),
+ textField("axon_device","text_device"),
+ textField("axon_recording","text_recording")
 }
 
 -- Each type declares its editable text fields and draws inside the image bounds.
