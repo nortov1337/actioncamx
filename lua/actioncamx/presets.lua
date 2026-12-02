@@ -14,8 +14,11 @@ function ActionCamX.LoadPreset(name)
 end
 function ActionCamX.DeletePreset(name) data.presets[name]=nil for k,v in pairs(data.auto) do if v == name then data.auto[k]=nil end end save() end
 function ActionCamX.SetAuto(key,name) if not key or string.Trim(key)=="" then return end data.auto[string.lower(string.Trim(key))]=name save() end
+hook.Remove("PlayerSwitchWeapon", "ActionCamX.AutoPreset")
+--[[ Automatic weapon bindings are disabled for now.
 hook.Add("PlayerSwitchWeapon", "ActionCamX.AutoPreset", function(ply, old, new)
  if ply ~= LocalPlayer() or not IsValid(new) then return end
  local name=data.auto[string.lower(new:GetClass())] or data.auto[string.lower(new:GetHoldType() or "")]
  if name then ActionCamX.LoadPreset(name) end
 end)
+]]

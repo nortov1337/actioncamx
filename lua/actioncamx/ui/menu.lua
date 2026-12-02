@@ -53,9 +53,11 @@ local function build(panel, tab, refresh)
   addButton(panel,"save",function() Derma_StringRequest("Action Cam X",ActionCamX.T("preset_name"),"",function(name) ActionCamX.SavePreset(name) refresh() end) end)
   addButton(panel,"load",function() if selected then ActionCamX.LoadPreset(selected) end end)
   addButton(panel,"delete",function() if selected then Derma_Query(selected.."?","Action Cam X",ActionCamX.T("yes"),function() ActionCamX.DeletePreset(selected) refresh() end,ActionCamX.T("cancel")) end end)
+  --[[ Automatic weapon bindings are disabled for now.
   addButton(panel,"auto",function() if selected then Derma_StringRequest("Action Cam X",ActionCamX.T("auto_key"),"",function(key) ActionCamX.SetAuto(key,selected) refresh() end) end end)
   local label=ui.Label(panel,ActionCamX.T("auto_list"),"ACX.Heading") label:Dock(TOP) label:DockMargin(0,12,0,8)
   for key,name in SortedPairs(ActionCamX.Presets.auto) do local b=ui.Button(panel,key.." → "..name.."  ×") b:Dock(TOP) b:DockMargin(0,0,0,4) b.DoClick=function() ActionCamX.SetAuto(key,nil) refresh() end end
+  ]]
  elseif tab == "record" then
   local info=ui.Label(panel,ActionCamX.T("record_help"),"ACX.Small",colors.muted) info:SetWrap(true) info:SetTall(42) info:Dock(TOP)
   addButton(panel,"start",function() ActionCamX.StartRecording() end)

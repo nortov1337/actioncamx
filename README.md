@@ -21,7 +21,7 @@ Each type has editable text fields in the Interface tab. Changes apply when you 
 
 To add an interface, register an entry in `lua/actioncamx/interfaces.lua` with a stable `id`, a localized `label` key, optional `defaults` mapping setting keys to values, and a `draw(x, w, h)` function. Defaults are applied only when selecting a different type in the menu, not while loading a preset or on every frame. Declare all displayed text as editable `textField` entries in its `textFields` list, and render them through `formatText`; do not hardcode visible text. Add the interface and field labels to both languages in `localization.lua`. Draw within the supplied image bounds and use the existing settings and recording state rather than hardcoding settings or changing them when switching types. The menu, preset persistence, and fallback to Default are shared; add new configurable settings to the common settings and menu when needed.
 
-Presets are stored in `garrysmod/data/actioncamx/presets.json`. In the presets tab, you can save, load, or delete a preset and bind it to a weapon class or hold type. Weapon classes take priority. Bindings persist between sessions.
+Presets are stored in `garrysmod/data/actioncamx/presets.json`. In the presets tab, you can save, load, or delete a preset. Automatic weapon bindings are currently disabled; previously saved bindings remain in the data file.
 
 Recordings are saved as WebM files in `garrysmod/videos` and require the game's `video` module. The output is approximately half the screen resolution, with its width aligned to 16 pixels and its height adjusted to preserve the aspect ratio. The record-until-death mode stops recording two seconds after death. Game event availability may depend on the game mode.
 
