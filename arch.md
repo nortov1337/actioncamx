@@ -12,5 +12,3 @@ The menu observes the enabled ConVar and opens on a transition from disabled to 
 Recording in `lua/actioncamx/record.lua` captures the final screen in `DrawOverlay`. Its output width is aligned down to a multiple of 16 to avoid corrupted video rows; height follows the screen aspect ratio and is even for the encoder. Recordings are finished manually, on shutdown, or two seconds after a death event in death mode.
 
 The Recording tab reads `ActionCamX.Recording` when drawing its localized status and red dot. The camera overlays have no recording indicator.
-
-When Action Cam X controls the player or ragdoll view, the client autorun script `actioncamx_salatis.lua` suspends the Salatis Base camera callbacks for CalcView and RenderScene. Salatis otherwise renders a second scene from its own weapon-dependent origin.
