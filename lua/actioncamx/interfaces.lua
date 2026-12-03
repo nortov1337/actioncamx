@@ -39,19 +39,18 @@ ActionCamX.Interfaces = {
   draw.SimpleText(formatText(defaultText[1]),"ACX.Overlay",x+15,15,color_white)
   draw.SimpleText(formatText(defaultText[2]),"ACX.Overlay",x+w-15,15,hp <= 0.25 and Color(255,35,35) or color_white,TEXT_ALIGN_RIGHT)
  end},
- {id="axon_body", label="interface_axon", defaults={pos_z="-5",ratio="1",fisheye="0",sharpness="1",low_quality="0",death_noise="1"}, textFields=axonText, draw=function(x,w,h)
+ {id="axon_body", label="interface_axon", defaults={ratio="1",fisheye="0",sharpness="1",low_quality="0",death_noise="1"}, textFields=axonText, draw=function(x,w,h)
   local right=x+w-18
   axonIcon(right-26,17)
   draw.SimpleText(formatText(axonText[1]),"ACX.Axon",right-32,14,color_white,TEXT_ALIGN_RIGHT)
   draw.SimpleText(formatText(axonText[2]),"ACX.AxonSmall",right-32,39,color_white,TEXT_ALIGN_RIGHT)
  end},
- {id="eyes", label="interface_eyes", defaults={pos_z="3",ratio="1",fisheye="0",sharpness="0",low_quality="0",death_noise="0",eye_blur="1"}, draw=function() end}
+ {id="eyes", label="interface_eyes", defaults={ratio="1",fisheye="0",sharpness="0",low_quality="0",death_noise="0",eye_blur="1"}, draw=function() end}
 }
 
 function ActionCamX.SelectInterface(id)
  for _,interface in ipairs(ActionCamX.Interfaces) do
   if interface.id == id then
-   -- A type can apply any registered setting, including camera position.
    for key,value in pairs(interface.defaults or {}) do if S[key] then RunConsoleCommand(S[key]:GetName(),tostring(value)) end end
    RunConsoleCommand(S.interface_type:GetName(),id)
    return
