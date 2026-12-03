@@ -28,7 +28,7 @@ Recordings are saved as WebM files in `garrysmod/videos` and require the game's 
 Console commands:
 
 - `actioncamx 0/1`, `actioncamx_toggle` — disable, enable, or toggle the camera.
-- `actioncamx_menu` — open settings; `actioncamx_reset` — reset camera settings while preserving language and enabled state.
+- `actioncamx_menu` opens settings. `actioncamx_reset` restores the Eyes interface and full-screen framing while preserving language and enabled state.
 - `actioncamx_fov 110`, `actioncamx_smoothing 0/1`, `actioncamx_smooth_amount 0.95` — field of view and smoothing.
 - `actioncamx_fisheye 0/1`, `actioncamx_sharpness 0/1`, `actioncamx_aim 0/1` — effects and aim point.
 - `actioncamx_record` or `actioncamx_record death` — start recording manually or until death; `actioncamx_stoprecord` — stop recording.

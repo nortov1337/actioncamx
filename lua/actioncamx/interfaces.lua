@@ -1,4 +1,5 @@
 local S = ActionCamX.Settings
+local D = ActionCamX.Definitions
 
 surface.CreateFont("ACX.Overlay", {font="Arial", size=32, weight=800, extended=true})
 surface.CreateFont("ACX.Axon", {font="Arial", size=22, weight=700, extended=true})
@@ -45,7 +46,10 @@ ActionCamX.Interfaces = {
   draw.SimpleText(formatText(axonText[1]),"ACX.Axon",right-32,14,color_white,TEXT_ALIGN_RIGHT)
   draw.SimpleText(formatText(axonText[2]),"ACX.AxonSmall",right-32,39,color_white,TEXT_ALIGN_RIGHT)
  end},
- {id="eyes", label="interface_eyes", defaultHeight=3, defaults={ratio="1",fisheye="0",sharpness="0",low_quality="0",death_noise="0",eye_blur="1"}, draw=function() end}
+ {id="eyes", label="interface_eyes", defaultHeight=tonumber(D.pos_z[1]), defaults={
+  ratio=D.ratio[1], fisheye=D.fisheye[1], sharpness=D.sharpness[1],
+  low_quality=D.low_quality[1], death_noise=D.death_noise[1], eye_blur=D.eye_blur[1]
+ }, draw=function() end}
 }
 
 function ActionCamX.SelectInterface(id)
