@@ -62,12 +62,30 @@ function ui.Toggle(parent, text, initial, getActive)
     return button
 end
 
-function ui.Slider(parent, text, initial)
+function ui.Slider(parent, text, cv, minimum, maximum, decimals)
     local slider = vgui.Create("DNumSlider", parent)
     slider:SetText(text)
-    slider:SetMinMax(0, 100)
-    slider:SetDecimals(0)
-    slider:SetValue(initial or 50)
+    slider:SetMinMax(minimum, maximum)
+    slider:SetDecimals(decimals)
+    slider:SetValue(cv:GetFloat())
+
+    local readingConVar = false
+    slider.OnValueChanged = function(_, value)
+        if readingConVar then return end
+
+        value = math.Round(value, decimals)
+        if value ~= math.Round(cv:GetFloat(), decimals) then cv:SetFloat(value) end
+    end
+
+    slider.Think = function(self)
+        if self:IsEditing() then return end
+
+        local value = cv:GetFloat()
+        if value == self:GetValue() then return end
+        readingConVar = true
+        self:SetValue(value)
+        readingConVar = false
+    end
     slider:SetTall(42)
     slider.Label:SetFont("ACX.Body")
     slider.Label:SetTextColor(ui.colors.text)

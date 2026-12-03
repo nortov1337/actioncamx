@@ -1,6 +1,11 @@
 local ui, S = ActionCamX.UI, ActionCamX.Settings
 local colors = ui.colors
 local menu, refreshMenu, currentTab = nil, nil, "camera"
+local sliderDecimals = {
+ smooth_amount=3, fisheye_amount=3, quality_scale=2, eye_blur_strength=2,
+ eye_clear_area=2, vignette=2, brightness=2, contrast=2, saturation=2,
+ sharpen_strength=2, sharpen_distance=2, znear=2, aim_scale=2
+}
 local pages = {
  camera={{"bool","enabled"},{"slider","fov"},{"attachment"},{"slider","znear"},{"bool","smoothing"},{"slider","smooth_amount"},{"bool","draw_body"}},
  position={{"slider","pos_x"},{"slider","pos_y"},{"slider","pos_z"},{"slider","ang_p"},{"slider","ang_y"},{"slider","ang_r"}},
@@ -36,7 +41,11 @@ local function build(panel, tab, refresh)
    local b=ui.Toggle(panel,ActionCamX.T("disable_hud"),not cv:GetBool(),function() return not cv:GetBool() end) b:Dock(TOP)
    b.DoClick=function() RunConsoleCommand("cl_drawhud",cv:GetBool() and "0" or "1") end
   elseif kind == "slider" then
-   local def=ActionCamX.Definitions[key] local slider=ui.Slider(panel,ActionCamX.T(key),S[key]:GetFloat()) slider:SetMinMax(def[2],def[3]) slider:SetDecimals(((key == "smooth_amount" or key == "fisheye_amount") and 3) or ((key == "quality_scale" or key == "eye_blur_strength" or key == "eye_clear_area" or key == "vignette" or key == "brightness" or key == "contrast" or key == "saturation" or key == "sharpen_strength" or key == "sharpen_distance" or key == "znear" or key == "aim_scale" or key:sub(1,4)=="pos_" or key:sub(1,4)=="ang_") and 2 or 0)) slider:SetConVar(S[key]:GetName()) slider:Dock(TOP) slider:DockMargin(0,0,0,6)
+   local def=ActionCamX.Definitions[key]
+   local prefix=key:sub(1,4)
+   local decimals=sliderDecimals[key] or ((prefix == "pos_" or prefix == "ang_") and 2 or 0)
+   local slider=ui.Slider(panel,ActionCamX.T(key),S[key],def[2],def[3],decimals)
+   slider:Dock(TOP) slider:DockMargin(0,0,0,6)
   elseif kind == "attachment" then
    local label=ui.Label(panel,ActionCamX.T("attachment"),"ACX.Body") label:Dock(TOP)
    local combo=ui.ComboBox(panel) combo:Dock(TOP) combo:SetTall(28) combo:DockMargin(0,4,0,8) combo:SetValue(S.attachment:GetString())
