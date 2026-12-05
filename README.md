@@ -1,6 +1,6 @@
 # Action Cam X
 
-A client-side Garry's Mod addon with a camera attached to your player model, action camera effects, an aim point, recording, and presets. Copy the folder to `garrysmod/addons`. In the Q menu, open Post Process → Shaders → Action Cam X and enable it to open the settings menu. You can also use the menu button or ``actioncamx_menu`` to reopen it. Drag the top of the window to move it.
+A client-side Garry's Mod addon with a camera attached to your player model, action camera effects, an aim point, recording, and presets. Copy the folder to `garrysmod/addons`. The camera is enabled by default on first use. To open the settings menu, go to Post Process → Shaders → Action Cam X in the Q menu and click **Open Action Cam X menu**, or run `actioncamx_menu`. Drag the top of the window to move it.
 
 Settings are organized into tabs for the camera and smoothing, position and angles, interface and image effects, aim point, presets, recording, and language. The tab list can be scrolled. Attachments depend on the player model; refresh the list after changing models. Pausing the camera while holding the physics gun or tool gun is disabled by default and can be enabled in settings. Previously saved values are preserved.
 
