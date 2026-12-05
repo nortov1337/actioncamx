@@ -1,5 +1,4 @@
 local S = ActionCamX.Settings
-local lens = Material("overlay/barrellens")
 local sights = {Material("action_cam_crosshairs/crosshair1.png"), Material("action_cam_crosshairs/crosshair2.png")}
 local targets = {}
 local blur = Material("pp/blurscreen")
@@ -36,7 +35,6 @@ hook.Add("PostDrawTranslucentRenderables", "ActionCamX.Aim", function(depth, sky
  cam.Start3D2D(tr.HitPos+tr.HitNormal*0.1, tr.HitNormal:Angle()+Angle(90,0,0), 0.1) aim(0,0,1) cam.End3D2D()
 end)
 local function eyeEffects(x,w,h)
- if ActionCamX.GetInterface().id ~= "eyes" then return end
  if S.eye_blur:GetBool() and S.eye_blur_strength:GetFloat()>0 then
   -- Blur only outside an elliptical central field; the centre stays sharp.
   render.ClearStencil() render.SetStencilEnable(true)
@@ -62,13 +60,14 @@ local function eyeEffects(x,w,h)
  end
 end
 local function effects(x,w)
- if S.fisheye:GetBool() then render.UpdateScreenEffectTexture() lens:SetFloat("$refractamount",-S.fisheye_amount:GetFloat()) lens:SetInt("$ignorez",1) render.SetMaterial(lens) render.DrawScreenQuadEx(x,0,w,ScrH()) end
+ local interfaceId = ActionCamX.GetInterface().id
+ ActionCamX.Lens.Draw(interfaceId, x, w, ScrH())
  if S.sharpness:GetBool() then DrawSharpen(S.sharpen_strength:GetFloat(),S.sharpen_distance:GetFloat()) end
  if S.death_noise:GetBool() and not LocalPlayer():Alive() then DrawMaterialOverlay("effects/tvscreen_noise002a",0) end
  if S.brightness:GetFloat() ~= 0 or S.contrast:GetFloat() ~= 1 or S.saturation:GetFloat() ~= 1 then
   DrawColorModify({["$pp_colour_addr"]=0,["$pp_colour_addg"]=0,["$pp_colour_addb"]=0,["$pp_colour_brightness"]=S.brightness:GetFloat(),["$pp_colour_contrast"]=S.contrast:GetFloat(),["$pp_colour_colour"]=S.saturation:GetFloat(),["$pp_colour_mulr"]=0,["$pp_colour_mulg"]=0,["$pp_colour_mulb"]=0})
  end
- eyeEffects(x,w,ScrH())
+ if interfaceId == "eyes" then eyeEffects(x,w,ScrH()) end
 end
 -- Remove the former scene re-render hook when this file is hot-reloaded.
 hook.Remove("RenderScene", "ActionCamX.LowQuality")
@@ -101,11 +100,18 @@ end)
 hook.Add("HUDPaint", "ActionCamX.Display", function()
  if not ActionCamX.Active() then return end
  local x,w=bounds()
+ local interface = ActionCamX.GetInterface()
  if x > 0 then surface.SetDrawColor(0,0,0,255) surface.DrawRect(0,0,x,ScrH()) surface.DrawRect(x+w,0,x,ScrH()) end
  if S.overlay:GetBool() then
-  ActionCamX.GetInterface().draw(x,w,ScrH())
+  interface.draw(x,w,ScrH())
  end
- if S.aim:GetBool() and S.aim_2d:GetBool() then local pos=traceAim().HitPos:ToScreen() if pos.visible then aim(pos.x,pos.y,S.aim_scale:GetFloat()) end end
+ if S.aim:GetBool() and S.aim_2d:GetBool() then
+  local pos=traceAim().HitPos:ToScreen()
+  if pos.visible then
+   local px, py = ActionCamX.Lens.ProjectPoint(interface.id, pos.x, pos.y, x, w, ScrH())
+   if px then aim(px, py, S.aim_scale:GetFloat()) end
+  end
+ end
 end)
 hook.Add("HUDShouldDraw", "ActionCamX.HUD", function(name)
  if not ActionCamX.Active() or S.hud:GetBool() then return end

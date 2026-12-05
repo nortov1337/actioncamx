@@ -4,26 +4,42 @@ local menu, refreshMenu, currentTab = nil, nil, "camera"
 local sliderDecimals = {
  smooth_amount=3, fisheye_amount=3, quality_scale=2, eye_blur_strength=2,
  eye_clear_area=2, vignette=2, brightness=2, contrast=2, saturation=2,
- sharpen_strength=2, sharpen_distance=2, znear=2, aim_scale=2
+ sharpen_strength=2, sharpen_distance=2, znear=2, aim_scale=2,
+ gopro_distortion=2, gopro_zoom=2
 }
 local pages = {
  camera={{"bool","enabled"},{"slider","fov"},{"attachment"},{"slider","znear"},{"bool","smoothing"},{"slider","smooth_amount"},{"bool","draw_body"}},
  position={{"slider","pos_x"},{"slider","pos_y"},{"slider","pos_z"},{"slider","ang_p"},{"slider","ang_y"},{"slider","ang_r"}},
- interface={{"interface_type"},{"bool","pause_tools"},{"bool","hud"},{"disable_hud"},{"bool","overlay"},{"bool","ratio"},--[[ {"bool","monolithic"}, ]] {"bool","low_quality"},{"slider","quality_scale"},{"bool","fisheye"},{"slider","fisheye_amount"},{"bool","sharpness"},{"slider","sharpen_strength"},{"slider","sharpen_distance"},{"bool","death_noise"},{"bool","eye_blur"},{"slider","eye_blur_strength"},{"slider","eye_clear_area"},{"slider","vignette"},{"slider","brightness"},{"slider","contrast"},{"slider","saturation"}},
+ interface={{"interface_type"},{"bool","pause_tools"},{"bool","hud"},{"disable_hud"},{"bool","overlay"},{"bool","ratio"},--[[ {"bool","monolithic"}, ]] {"bool","low_quality"},{"slider","quality_scale"},{"lens"},{"bool","sharpness"},{"slider","sharpen_strength"},{"slider","sharpen_distance"},{"bool","death_noise"},{"eye_effects"},{"slider","brightness"},{"slider","contrast"},{"slider","saturation"}},
  aimtab={{"bool","aim"},{"bool","aim_2d"},{"slider","aim_scale"},{"slider","aim_style"},{"slider","aim_alpha"},{"slider","aim_r"},{"slider","aim_g"},{"slider","aim_b"}}
 }
 local function addButton(panel, label, fn)
  local b=ui.Button(panel,ActionCamX.T(label)) b:Dock(TOP) b:DockMargin(0,0,0,6) b.DoClick=fn return b
 end
+local function addToggle(panel, key)
+ local cv = S[key]
+ local button = ui.Toggle(panel, ActionCamX.T(key), cv:GetBool(), function() return cv:GetBool() end)
+ button:Dock(TOP)
+ button.DoClick = function() RunConsoleCommand(cv:GetName(), cv:GetBool() and "0" or "1") end
+end
+local function addSlider(panel, key)
+ local def = ActionCamX.Definitions[key]
+ local prefix = key:sub(1, 4)
+ local decimals = sliderDecimals[key] or ((prefix == "pos_" or prefix == "ang_") and 2 or 0)
+ local slider = ui.Slider(panel, ActionCamX.T(key), S[key], def[2], def[3], decimals)
+ slider:Dock(TOP)
+ slider:DockMargin(0, 0, 0, 6)
+end
 local function build(panel, tab, refresh)
  panel:Clear()
+ local selected = ActionCamX.GetInterface()
  local title=ui.Label(panel,ActionCamX.T(tab),"ACX.Title") title:Dock(TOP) title:DockMargin(0,0,0,12)
  for _, item in ipairs(pages[tab] or {}) do
   local kind,key=item[1],item[2]
   if kind == "interface_type" then
    local label=ui.Label(panel,ActionCamX.T("interface_type"),"ACX.Body") label:Dock(TOP)
    local combo=ui.ComboBox(panel) combo:Dock(TOP) combo:SetTall(28) combo:DockMargin(0,4,0,8)
-   local selected=ActionCamX.GetInterface() combo:SetValue(ActionCamX.T(selected.label))
+   combo:SetValue(ActionCamX.T(selected.label))
    for _,interface in ipairs(ActionCamX.Interfaces) do combo:AddChoice(ActionCamX.T(interface.label),interface.id) end
    combo.OnSelect=function(_,_,_,id) ActionCamX.SelectInterface(id) end
    for _,field in ipairs(selected.textFields or {}) do
@@ -34,18 +50,26 @@ local function build(panel, tab, refresh)
    end
    if selected.textFields and #selected.textFields > 0 then local help=ui.Label(panel,ActionCamX.T("text_help"),"ACX.Small",colors.muted) help:SetWrap(true) help:SetTall(38) help:Dock(TOP) help:DockMargin(0,0,0,8) end
   elseif kind == "bool" then
-   local cv=S[key] local b=ui.Toggle(panel,ActionCamX.T(key),cv:GetBool(),function() return cv:GetBool() end) b:Dock(TOP)
-   b.DoClick=function() RunConsoleCommand(cv:GetName(),cv:GetBool() and "0" or "1") end
+   addToggle(panel, key)
   elseif kind == "disable_hud" then
    local cv=GetConVar("cl_drawhud")
    local b=ui.Toggle(panel,ActionCamX.T("disable_hud"),not cv:GetBool(),function() return not cv:GetBool() end) b:Dock(TOP)
    b.DoClick=function() RunConsoleCommand("cl_drawhud",cv:GetBool() and "0" or "1") end
   elseif kind == "slider" then
-   local def=ActionCamX.Definitions[key]
-   local prefix=key:sub(1,4)
-   local decimals=sliderDecimals[key] or ((prefix == "pos_" or prefix == "ang_") and 2 or 0)
-   local slider=ui.Slider(panel,ActionCamX.T(key),S[key],def[2],def[3],decimals)
-   slider:Dock(TOP) slider:DockMargin(0,0,0,6)
+   addSlider(panel, key)
+  elseif kind == "lens" then
+   if selected.id == "gopro" then
+    addSlider(panel, "gopro_distortion")
+    addSlider(panel, "gopro_zoom")
+   else
+    addToggle(panel, "fisheye")
+    addSlider(panel, "fisheye_amount")
+   end
+  elseif kind == "eye_effects" and selected.id ~= "gopro" then
+   addToggle(panel, "eye_blur")
+   addSlider(panel, "eye_blur_strength")
+   addSlider(panel, "eye_clear_area")
+   addSlider(panel, "vignette")
   elseif kind == "attachment" then
    local label=ui.Label(panel,ActionCamX.T("attachment"),"ACX.Body") label:Dock(TOP)
    local combo=ui.ComboBox(panel) combo:Dock(TOP) combo:SetTall(28) combo:DockMargin(0,4,0,8) combo:SetValue(S.attachment:GetString())

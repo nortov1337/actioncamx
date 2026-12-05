@@ -33,6 +33,29 @@ local axonText={
  textField("axon_device","text_device")
 }
 
+local function drawGoPro(x, w, h)
+ local inset = math.floor(h * 0.045)
+ local length = math.floor(h * 0.035)
+ local stroke = math.max(1, math.floor(h / 540))
+ local left, right = x + inset, x + w - inset
+ local top, bottom = inset, h - inset
+
+ surface.SetDrawColor(255, 255, 255, 200)
+ for _, y in ipairs({top, bottom - stroke}) do
+  surface.DrawRect(left, y, length, stroke)
+  surface.DrawRect(right - length, y, length, stroke)
+ end
+ for _, edge in ipairs({left, right - stroke}) do
+  surface.DrawRect(edge, top, stroke, length)
+  surface.DrawRect(edge, bottom - length, stroke, length)
+ end
+
+ if ActionCamX.Recording then
+  local size = math.max(8, math.floor(h * 0.013))
+  draw.RoundedBox(size, right - length - size - 8, top, size, size, Color(235, 52, 63))
+ end
+end
+
 -- Each type declares its editable text fields and draws inside the image bounds.
 ActionCamX.Interfaces = {
  {id="default", label="interface_default", defaults={ratio="0",fisheye="0",sharpness="1",low_quality="0",death_noise="1"}, textFields=defaultText, draw=function(x,w,h)
@@ -49,7 +72,10 @@ ActionCamX.Interfaces = {
  {id="eyes", label="interface_eyes", defaultHeight=tonumber(D.pos_z[1]), defaults={
   ratio=D.ratio[1], fisheye=D.fisheye[1], sharpness=D.sharpness[1],
   low_quality=D.low_quality[1], death_noise=D.death_noise[1], eye_blur=D.eye_blur[1]
- }, draw=function() end}
+ }, draw=function() end},
+ {id="gopro", label="interface_gopro", defaultHeight=tonumber(D.pos_z[1]), defaults={
+  ratio="1", sharpness=D.sharpness[1], low_quality=D.low_quality[1], death_noise=D.death_noise[1]
+ }, draw=drawGoPro}
 }
 
 function ActionCamX.SelectInterface(id)
