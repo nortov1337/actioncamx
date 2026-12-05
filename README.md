@@ -13,7 +13,11 @@ The Interface tab also has a **Disable HUD completely** switch, which directly c
 
 The Interface tab selects the camera style. Default keeps the original display, Axon Body provides a body-camera timestamp, Eyes adds adjustable peripheral blur and edge shading, and GoPro adds a wide-angle lens effect and a viewfinder. Eyes is selected by default. Presets save the interface type and its settings.
 
-Choose **Interface → Interface type → GoPro** for a curved wide-angle image. **Lens distortion** controls the bend toward the edges, and **Lens zoom** crops toward the center. Set distortion to 0 and zoom to 1 for a straight image. Use **Camera → Field of view** to adjust how much of the scene the camera sees. The **Camera overlay** switch controls the viewfinder corners and the red recording dot. The dot appears while Action Cam X is recording. The other interfaces retain their **Fisheye** toggle and strength control. Both lens effects warp the frame at screen resolution. **Low quality render** is the separate option that reduces resolution.
+Every interface, including Axon Body, has **Lens distortion** and **Lens zoom** in the Interface tab. Distortion bends the edges, and zoom crops toward the center. Set distortion to 0 and zoom to 1 for a straight, uncropped image. Axon Body has its own distortion value, preset to 0.5. Default and Eyes share distortion with each other. GoPro keeps its own distortion and zoom. Use **Camera → Field of view** to adjust how much of the scene the camera sees.
+
+**Enhance frame with lens distortion** is on by default. With distortion applied, the game renders a larger 3D frame before bending it. The **Enhanced render scale** defaults to ×2 across all interfaces, with ×1.5 and ×1.25 available. The addon uses the regular screen frame when enhancement is off or the larger frame is unavailable.
+
+Choose **Interface → Interface type → GoPro** for a wide-angle viewfinder. The **Camera overlay** switch controls its corners and the red dot that appears during recording.
 
 Selecting an interface type in the menu applies its recommended display settings. Axon Body, Eyes, and GoPro default to Original resolution (the full screen aspect ratio). When disabled, the image is framed at 4:3. Loading a preset restores its own settings without reapplying type defaults.
 
@@ -32,8 +36,10 @@ Console commands:
 - `actioncamx 0/1`, `actioncamx_toggle` — disable, enable, or toggle the camera.
 - `actioncamx_menu` opens settings. `actioncamx_reset` restores the Eyes interface and full-screen framing while preserving language and enabled state.
 - `actioncamx_fov 110`, `actioncamx_smoothing 0/1`, `actioncamx_smooth_amount 0.95` — field of view and smoothing.
-- `actioncamx_fisheye 0/1`, `actioncamx_sharpness 0/1`, `actioncamx_aim 0/1` — effects and aim point.
+- `actioncamx_lens_zoom 1`, `actioncamx_sharpness 0/1`, `actioncamx_aim 0/1` — shared zoom, sharpness, and aim point.
+- `actioncamx_axon_distortion 0.5`, `actioncamx_lens_render_scale 2` — Axon Body distortion and shared render scale.
 - `actioncamx_interface_type gopro`, `actioncamx_gopro_distortion 0.55`, `actioncamx_gopro_zoom 1` — GoPro interface and lens settings.
+- `actioncamx_fisheye 0/1` and `actioncamx_fisheye_amount 0.065` still control the shared distortion value for compatibility with existing configurations and presets.
 - `actioncamx_record` or `actioncamx_record death` — start recording manually or until death; `actioncamx_stoprecord` — stop recording.
 - `actioncamx_language en/ru` — interface language.
 

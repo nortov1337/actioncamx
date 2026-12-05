@@ -62,29 +62,29 @@ function ui.Toggle(parent, text, initial, getActive)
     return button
 end
 
-function ui.Slider(parent, text, cv, minimum, maximum, decimals)
+function ui.Slider(parent, text, minimum, maximum, decimals, getValue, setValue)
     local slider = vgui.Create("DNumSlider", parent)
     slider:SetText(text)
     slider:SetMinMax(minimum, maximum)
     slider:SetDecimals(decimals)
-    slider:SetValue(cv:GetFloat())
+    slider:SetValue(getValue())
 
-    local readingConVar = false
+    local syncing = false
     slider.OnValueChanged = function(_, value)
-        if readingConVar then return end
+        if syncing then return end
 
         value = math.Round(value, decimals)
-        if value ~= math.Round(cv:GetFloat(), decimals) then cv:SetFloat(value) end
+        if value ~= math.Round(getValue(), decimals) then setValue(value) end
     end
 
     slider.Think = function(self)
         if self:IsEditing() then return end
 
-        local value = cv:GetFloat()
+        local value = getValue()
         if value == self:GetValue() then return end
-        readingConVar = true
+        syncing = true
         self:SetValue(value)
-        readingConVar = false
+        syncing = false
     end
     slider:SetTall(42)
     slider.Label:SetFont("ACX.Body")
@@ -145,11 +145,16 @@ function ui.ComboBox(parent)
             draw.RoundedBox(5, 1, 1, w - 2, h - 2, ui.colors.background)
         end
         for _, option in ipairs(self.Menu:GetCanvas():GetChildren()) do
-            if option.SetFont then option:SetFont("ACX.Body") end
-            if option.SetTextColor then option:SetTextColor(ui.colors.text) end
-            option.Paint = function(item, w, h)
-                if item:IsHovered() then
-                    draw.RoundedBox(5, 1, 1, w - 2, h - 2, ui.colors.line)
+            if option.GetText then
+                local selected = option:GetText() == self:GetText()
+                local color = selected and ui.colors.accent or ui.colors.text
+                option:SetFont("ACX.Body")
+                option:SetTextColor(color)
+                option.UpdateColours = function(item) item:SetTextColor(color) end
+                option.Paint = function(item, w, h)
+                    if selected or item:IsHovered() then
+                        draw.RoundedBox(5, 1, 1, w - 2, h - 2, ui.colors.line)
+                    end
                 end
             end
         end

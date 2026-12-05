@@ -1,19 +1,7 @@
 local S = ActionCamX.Settings
 local sights = {Material("action_cam_crosshairs/crosshair1.png"), Material("action_cam_crosshairs/crosshair2.png")}
-local targets = {}
 local blur = Material("pp/blurscreen")
 local gradientLeft = Material("gui/gradient")
-local screenTexture = CreateMaterial("actioncamx_frame_copy", "UnlitGeneric", {["$basetexture"]="_rt_FullFrameFB",["$vertexcolor"]=1,["$vertexalpha"]=1,["$ignorez"]=1})
-local function qualityTarget(w,h,kind)
- local scale=math.Clamp(math.floor(S.quality_scale:GetFloat()*10+0.5)/10,0.2,1)
- w,h=math.max(1,math.floor(w*scale)),math.max(1,math.floor(h*scale))
- local key=kind.."_"..w.."x"..h
- if not targets[key] then
-  local rt=GetRenderTarget("actioncamx_"..key,w,h)
-  targets[key]={rt=rt,mat=CreateMaterial("actioncamx_mat_"..key,"UnlitGeneric",{["$basetexture"]=rt:GetName(),["$vertexcolor"]=1,["$vertexalpha"]=1,["$ignorez"]=1}),w=w,h=h}
- end
- return targets[key]
-end
 local function bounds()
  local w = S.ratio:GetBool() and ScrW() or math.min(ScrW(), ScrH() * 4 / 3)
  return (ScrW()-w)/2, w
@@ -61,7 +49,8 @@ local function eyeEffects(x,w,h)
 end
 local function effects(x,w)
  local interfaceId = ActionCamX.GetInterface().id
- ActionCamX.Lens.Draw(interfaceId, x, w, ScrH())
+ local capture = ActionCamX.LensCapture.GetFrame(ScrW(), ScrH())
+ ActionCamX.Lens.Draw(interfaceId, x, w, ScrH(), capture)
  if S.sharpness:GetBool() then DrawSharpen(S.sharpen_strength:GetFloat(),S.sharpen_distance:GetFloat()) end
  if S.death_noise:GetBool() and not LocalPlayer():Alive() then DrawMaterialOverlay("effects/tvscreen_noise002a",0) end
  if S.brightness:GetFloat() ~= 0 or S.contrast:GetFloat() ~= 1 or S.saturation:GetFloat() ~= 1 then
@@ -69,20 +58,10 @@ local function effects(x,w)
  end
  if interfaceId == "eyes" then eyeEffects(x,w,ScrH()) end
 end
--- Remove the former scene re-render hook when this file is hot-reloaded.
 hook.Remove("RenderScene", "ActionCamX.LowQuality")
-local function drawLowQuality()
- local target=qualityTarget(ScrW(),ScrH(),"frame")
- render.UpdateScreenEffectTexture()
- render.PushRenderTarget(target.rt)
- render.SetMaterial(screenTexture) render.DrawScreenQuad()
- render.PopRenderTarget()
- render.SetMaterial(target.mat) render.DrawScreenQuad()
-end
 hook.Add("RenderScreenspaceEffects", "ActionCamX.Effects", function()
- if not ActionCamX.Active() then return end
+ if ActionCamX.LensCapture.IsRendering() or not ActionCamX.Active() then return end
  local x,w = bounds()
- if S.low_quality:GetBool() then drawLowQuality() end
  cam.Start2D() effects(x,w) cam.End2D()
 end)
 -- Remove hooks left by earlier versions during hot reload.
@@ -93,7 +72,6 @@ PostDrawHUD runs after HUDPaint and before later overlays and menus.
 hook.Add("PostDrawHUD", "ActionCamX.Monolithic", function()
  if not ActionCamX.Active() or not S.monolithic:GetBool() then return end
  local x,w=bounds()
- if S.low_quality:GetBool() then drawLowQuality() end
  cam.Start2D() effects(x,w) cam.End2D()
 end)
 ]]
