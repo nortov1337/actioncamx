@@ -92,7 +92,11 @@ hook.Add("HUDPaint", "ActionCamX.Display", function()
  end
 end)
 hook.Add("HUDShouldDraw", "ActionCamX.HUD", function(name)
- if not ActionCamX.Active() or S.hud:GetBool() then return end
- if name ~= "CHudGMod" and name ~= "CHudWeaponSelection" and name ~= "CHudChat" then return false end
+ if not ActionCamX.Active() then return end
+ if name == "CHudCrosshair" then
+  if not S.standard_crosshair:GetBool() then return false end
+  return
+ end
+ if not S.hud:GetBool() and name ~= "CHudGMod" and name ~= "CHudWeaponSelection" and name ~= "CHudChat" then return false end
 end)
 list.Set("PostProcess", "Action Cam X", {icon="actioncamx/postprocess.png",convar="actioncamx",category="#shaders_pp",cpanel=function(panel) panel:Button(ActionCamX.T("open"),"actioncamx_menu") end})

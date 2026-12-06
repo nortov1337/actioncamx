@@ -7,7 +7,7 @@ Settings are organized into tabs for the camera and smoothing, position and angl
 
 The Axon delta logo in the Axon Body overlay is derived from [Axon Enterprise’s logo on Wikimedia Commons](https://commons.wikimedia.org/wiki/File:AXON_Company_logo.svg); Axon is a trademark of Axon Enterprise, Inc.
 
-The game HUD and its crosshair are visible by default. The Interface tab also has a **Disable HUD completely** switch, which directly changes `cl_drawhud`. It stays in sync with that console variable and affects the game HUD independently of the camera.
+The Interface tab controls the game HUD and standard crosshair separately. The game HUD starts hidden, and the standard crosshair follows the game's usual visibility rules. **Hide camera model** starts enabled and hides the local player's held Camera tool while Action Cam X is active. In this mode, mouse look and the addon's field of view take precedence over the tool's secondary zoom and roll controls. **Disable HUD completely** directly changes `cl_drawhud` and stays in sync with it.
 
 ## Interface types
 
@@ -46,6 +46,8 @@ Console commands:
 Other settings are also available as `actioncamx_*` console variables and are linked to the menu controls.
 
 The Position tab sets the camera roll in world space, independent of weapon animations. Its default is 0 degrees, keeping the camera level. Camera orientation is calculated in `lua/actioncamx/camera.lua`; settings and preset values are stored as client ConVars.
+
+**Detached camera** in the Camera tab is enabled by default. With the default `forward` attachment, it positions the camera at the model's eyes before applying offsets. Turn it off to apply the offsets directly to the selected attachment.
 
 Interface text settings are registered with the other client settings before the overlays and menu are loaded. The shared settings table is retained when settings are reloaded so existing components keep access to the same ConVars.
 
