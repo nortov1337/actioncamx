@@ -155,8 +155,12 @@ function ActionCamX.OpenMenu()
  refresh()
 end
 
-hook.Add("InitPostEntity", "ActionCamX.MenuOnMapLoad", function()
+local function openStartupMenu()
  if S.enabled:GetBool() then ActionCamX.OpenMenu() end
+end
+
+hook.Add("InitPostEntity", "ActionCamX.MenuOnMapLoad", function()
+ if not ActionCamX.ShowCompatibilityWarning(openStartupMenu) then openStartupMenu() end
 end)
 
 cvars.AddChangeCallback(S.language:GetName(),function()

@@ -4,6 +4,8 @@ A client-side Garry's Mod addon with a camera attached to your player model, act
 
 Settings are organized into tabs for the camera and smoothing, position and angles, interface and image effects, aim point, presets, recording, and language. The tab list can be scrolled. Attachments depend on the player model; refresh the list after changing models. Pausing the camera while holding the physics gun or tool gun is disabled by default and can be enabled in settings. Previously saved values are preserved.
 
+If [Homicbox Half-Life 2 Weapon Pack](https://steamcommunity.com/sharedfiles/filedetails/?id=3229829562) is installed and enabled, Action Cam X shows a compatibility warning when the map loads. The warning can be closed after five seconds. Disable the conflicting addon in the Garry's Mod Addons menu and reload the map for the camera to work correctly.
+
 
 The Axon delta logo in the Axon Body overlay is derived from [Axon Enterprise’s logo on Wikimedia Commons](https://commons.wikimedia.org/wiki/File:AXON_Company_logo.svg); Axon is a trademark of Axon Enterprise, Inc.
 

@@ -4,6 +4,8 @@ Action Cam X is a client-side Garry’s Mod addon. The client autorun loads sett
 
 The menu is built in `lua/actioncamx/ui/menu.lua` from localized settings and ConVars. Shared controls and the black-and-red palette live in `lua/actioncamx/ui/components.lua`, including combo boxes and scroll panels. Interface overlays are registered in `lua/actioncamx/interfaces.lua`; their settings and editable text are shared with presets.
 
+On map load, the menu calls `lua/actioncamx/ui/compatibility.lua` to compare the Workshop IDs of downloaded and mounted addons from `engine.GetAddons()` against the `incompatibleAddons` array. A match shows a localized modal warning with the conflicting addon names. Its close button unlocks after five seconds of real time. The automatic settings menu opens after dismissal if the camera is enabled.
+
 Numeric controls initialize from their client ConVars after setting the range and precision. User edits write to the ConVar immediately, and the control reflects external changes without writing them back. ConVar registration and reset use the Eyes defaults from `settings.lua`, including a vertical offset of 0. Switching interface types applies the selected type's default vertical offset (0 for Eyes, -5 for Axon Body, and 1 for GoPro and Default). The Position tab edits the same offset ConVar, and presets restore their saved camera settings directly.
 
 The Post Process menu entry is registered in `lua/actioncamx/postprocess.lua` and uses `materials/actioncamx/postprocess.png` as its icon.

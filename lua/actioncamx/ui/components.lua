@@ -31,7 +31,15 @@ function ui.Button(parent, text, accent)
     button:SetText("")
     button:SetTall(38)
     button:SetCursor("hand")
+    function button:SetCaption(caption)
+        text = caption
+    end
     button.Paint = function(self, w, h)
+        if not self:IsEnabled() then
+            draw.RoundedBox(6, 0, 0, w, h, ui.colors.panel)
+            draw.SimpleText(text, "ACX.Body", w / 2, h / 2, ui.colors.muted, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+            return
+        end
         self.hover = Lerp(math.min(FrameTime() * 10, 1), self.hover or 0, self:IsHovered() and 1 or 0)
         local base = accent and ui.colors.accent or ui.colors.panel
         local target = accent and ui.colors.text or ui.colors.line
