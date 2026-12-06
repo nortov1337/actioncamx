@@ -94,8 +94,7 @@ end)
 hook.Add("HUDShouldDraw", "ActionCamX.HUD", function(name)
  if not ActionCamX.Active() then return end
  if name == "CHudCrosshair" then
-  if not S.standard_crosshair:GetBool() then return false end
-  return
+  return S.standard_crosshair:GetBool()
  end
  if not S.hud:GetBool() and name ~= "CHudGMod" and name ~= "CHudWeaponSelection" and name ~= "CHudChat" then return false end
 end)

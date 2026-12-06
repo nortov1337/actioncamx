@@ -155,13 +155,8 @@ function ActionCamX.OpenMenu()
  refresh()
 end
 
-hook.Add("InitPostEntity", "ActionCamX.FirstLaunchMenu", function()
- local path = "actioncamx/first_launch.txt"
- if file.Exists(path, "DATA") then return end
-
- ActionCamX.OpenMenu()
- file.CreateDir("actioncamx")
- file.Write(path, "1")
+hook.Add("InitPostEntity", "ActionCamX.MenuOnMapLoad", function()
+ if S.enabled:GetBool() then ActionCamX.OpenMenu() end
 end)
 
 cvars.AddChangeCallback(S.language:GetName(),function()
