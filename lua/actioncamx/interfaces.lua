@@ -58,7 +58,7 @@ end
 
 -- Each type declares its editable text fields and draws inside the image bounds.
 ActionCamX.Interfaces = {
- {id="default", label="interface_default", defaults={ratio="0",sharpness="1",death_noise="1"}, textFields=defaultText, draw=function(x,w,h)
+ {id="default", label="interface_default", defaultHeight=1, defaults={ratio="0",sharpness="1",death_noise="1"}, textFields=defaultText, draw=function(x,w,h)
   local ply=LocalPlayer() local hp=math.Clamp(ply:Health()/math.max(ply:GetMaxHealth(),1),0,1)
   draw.SimpleText(formatText(defaultText[1]),"ACX.Overlay",x+15,15,color_white)
   draw.SimpleText(formatText(defaultText[2]),"ACX.Overlay",x+w-15,15,hp <= 0.25 and Color(255,35,35) or color_white,TEXT_ALIGN_RIGHT)
@@ -73,7 +73,7 @@ ActionCamX.Interfaces = {
   ratio=D.ratio[1], sharpness=D.sharpness[1],
   death_noise=D.death_noise[1], eye_blur=D.eye_blur[1]
  }, draw=function() end},
- {id="gopro", label="interface_gopro", defaultHeight=tonumber(D.pos_z[1]), defaults={
+ {id="gopro", label="interface_gopro", defaultHeight=1, defaults={
   ratio="1", sharpness=D.sharpness[1], death_noise=D.death_noise[1]
  }, draw=drawGoPro}
 }
