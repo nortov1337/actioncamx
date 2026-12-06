@@ -1,6 +1,8 @@
 local S = ActionCamX.Settings
+local drawHUD = GetConVar("cl_drawhud")
 local smoothed
 local previousEntity, previousAttachment, previousDetached
+local weaponHudReady
 
 local function getAttachment(entity, name)
  local id = entity:LookupAttachment(name)
@@ -67,9 +69,21 @@ function ActionCamX.Active()
  local ply = LocalPlayer()
  if not S.enabled:GetBool() or not IsValid(ply) then smoothed = nil return false end
  local weapon = ply:GetActiveWeapon()
+ -- Let the engine initialize the weapon's HUD and crosshair in a normal frame.
+ if not weaponHudReady and IsValid(weapon) and ply:Alive() and GetViewEntity() == ply and drawHUD:GetBool() then
+  return false
+ end
  if S.pause_tools:GetBool() and IsValid(weapon) and (weapon:GetClass() == "weapon_physgun" or weapon:GetClass() == "gmod_tool") then smoothed = nil return false end
  return true
 end
+
+hook.Add("PostRender", "ActionCamX.InitializeWeaponHUD", function()
+ if not drawHUD:GetBool() or render.GetRenderTarget() then return end
+ local ply = LocalPlayer()
+ if not IsValid(ply) or not ply:Alive() or GetViewEntity() ~= ply or not IsValid(ply:GetActiveWeapon()) then return end
+ weaponHudReady = true
+ hook.Remove("PostRender", "ActionCamX.InitializeWeaponHUD")
+end)
 
 local function getHiddenCameraWeapon()
  if not S.hide_camera_model:GetBool() or not ActionCamX.Active() then return end
