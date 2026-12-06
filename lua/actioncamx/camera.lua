@@ -1,9 +1,66 @@
 local S = ActionCamX.Settings
 local smoothed
+local previousEntity, previousAttachment, previousDetached
 
 local function getAttachment(entity, name)
  local id = entity:LookupAttachment(name)
  if id and id > 0 then return entity:GetAttachment(id) end
+end
+
+local function addBoxCorners(points, mins, maxs, origin, matrix)
+ local forward, left, up
+ if matrix then
+  forward, left, up = matrix:GetForward(), -matrix:GetRight(), matrix:GetUp()
+ end
+ for _, x in ipairs({mins.x, maxs.x}) do
+  for _, y in ipairs({mins.y, maxs.y}) do
+   for _, z in ipairs({mins.z, maxs.z}) do
+    local offset = matrix and (forward * x + left * y + up * z) or Vector(x, y, z)
+    points[#points + 1] = origin + offset
+   end
+  end
+ end
+end
+
+local function clearHeadFromView(ply, eyes, pos, ang, fov, znear, direction)
+ local points = {}
+ local scale = ply:GetModelScale()
+ -- Cover the neck below the eyes and pad hitboxes for geometry outside them.
+ addBoxCorners(points, Vector(-5, -5, -9) * scale, Vector(5, 5, 3) * scale, eyes)
+ local set = ply:GetHitboxSet() or 0
+ for hitbox = 0, (ply:GetHitBoxCount(set) or 0) - 1 do
+  if ply:GetHitBoxHitGroup(hitbox, set) == HITGROUP_HEAD then
+   local bone = ply:GetHitBoxBone(hitbox, set)
+   local matrix = bone and bone >= 0 and ply:GetBoneMatrix(bone)
+   local mins, maxs = ply:GetHitBoxBounds(hitbox, set)
+   if matrix and mins and maxs then
+    addBoxCorners(points, mins, maxs, matrix:GetTranslation(), matrix)
+   end
+  end
+ end
+
+ local forward, up, right = ang:Forward(), ang:Up(), ang:Right()
+ if forward:Dot(direction) < 0 then direction = -direction end
+ -- Source expresses the configured horizontal FOV at a 4:3 aspect ratio.
+ local vertical = math.tan(math.rad(fov * 0.5)) * 0.75
+ local horizontal = vertical * ScrW() / math.max(ScrH(), 1)
+ local planes = {forward, forward * vertical + up, forward * vertical - up,
+  forward * horizontal + right, forward * horizontal - right}
+ local distance = math.huge
+ for i, plane in ipairs(planes) do
+  plane:Normalize()
+  local depth = pos:Dot(plane) + (i == 1 and znear or 0)
+  local furthest = -math.huge
+  for _, point in ipairs(points) do
+   furthest = math.max(furthest, point:Dot(plane))
+  end
+  local overlap = furthest - depth + scale
+  if overlap <= 0 then return pos end
+  local advance = direction:Dot(plane)
+  if advance > 0.0001 then distance = math.min(distance, overlap / advance) end
+ end
+ -- Moving past just one frustum plane keeps the head out of the image.
+ return pos + direction * distance
 end
 
 function ActionCamX.Active()
@@ -25,28 +82,26 @@ end
 hook.Add("CalcView", "ActionCamX.Camera", function(ply, origin, angles)
  if not ActionCamX.Active() then return end
  local rag = ply:GetRagdollEntity()
- if GetViewEntity() ~= ply and GetViewEntity() ~= rag then return end
+ if GetViewEntity() ~= ply and GetViewEntity() ~= rag then smoothed = nil return end
  local entity = IsValid(rag) and rag or ply
  local name = S.attachment:GetString()
- local att = getAttachment(entity, name)
- local eyes
- if S.detached_camera:GetBool() and entity == ply and ply:Alive() and name == "forward" then
-  eyes = getAttachment(entity, "eyes")
-  att = att or eyes
- end
- if not att then smoothed = nil return end
+ local detached = S.detached_camera:GetBool() and entity == ply and ply:Alive() and name == "forward"
+ local att = not detached and getAttachment(entity, name)
+ if not detached and not att then smoothed = nil return end
+ if entity ~= previousEntity or name ~= previousAttachment or detached ~= previousDetached then smoothed = nil end
+ previousEntity, previousAttachment, previousDetached = entity, name, detached
+
  local offset = Vector(S.pos_x:GetFloat(), S.pos_y:GetFloat(), S.pos_z:GetFloat())
  local rotation = Angle(S.ang_p:GetFloat(), S.ang_y:GetFloat(), 0)
- local pos, ang = LocalToWorld(offset, rotation, att.Pos, att.Ang)
- if eyes then
-  -- Start at the model's eyes and keep the forward offset clear of the face on steep pitches.
-  pos = LocalToWorld(offset, Angle(), eyes.Pos, Angle(0, att.Ang.y, 0))
+ local pos, ang
+ if detached then
+  ang = select(2, LocalToWorld(Vector(), rotation, origin, angles))
+ else
+  pos, ang = LocalToWorld(offset, rotation, att.Pos, att.Ang)
+  if entity == ply and getHiddenCameraWeapon() then
+   ang = select(2, LocalToWorld(Vector(), rotation, pos, angles))
+  end
  end
- if entity == ply and getHiddenCameraWeapon() then
-  ang = select(2, LocalToWorld(Vector(), rotation, pos, angles))
- end
- local tr = util.TraceHull({start=origin, endpos=pos, filter={ply, rag}, mins=Vector(-10,-10,-10), maxs=Vector(10,10,10)})
- if tr.Hit then pos = tr.HitPos end
  ang = Angle(ang.p, ang.y, 0)
  if S.smoothing:GetBool() then
   smoothed = smoothed or ang
@@ -54,7 +109,19 @@ hook.Add("CalcView", "ActionCamX.Camera", function(ply, origin, angles)
   ang = smoothed
  else smoothed = nil end
  ang = Angle(ang.p, ang.y, S.ang_r:GetFloat())
- return {origin=pos, angles=ang, fov=S.fov:GetFloat(), drawviewer=S.draw_body:GetBool() and not tr.Hit, znear=S.znear:GetFloat()}
+ local fov, znear = S.fov:GetFloat(), S.znear:GetFloat()
+ local drawBody = S.draw_body:GetBool()
+ if detached then
+  local eyes = getAttachment(ply, "eyes")
+  local anchor = eyes and eyes.Pos or origin
+  -- The offset and view use the same yaw after smoothing.
+  local yaw = Angle(0, ang.y, 0)
+  pos = LocalToWorld(offset, Angle(), anchor, yaw)
+  if drawBody then pos = clearHeadFromView(ply, anchor, pos, ang, fov, znear, yaw:Forward()) end
+ end
+ local tr = util.TraceHull({start=origin, endpos=pos, filter={ply, rag}, mins=Vector(-10,-10,-10), maxs=Vector(10,10,10)})
+ if tr.Hit then pos = tr.HitPos end
+ return {origin=pos, angles=ang, fov=fov, drawviewer=drawBody and not tr.Hit, znear=znear}
 end)
 
 hook.Add("PreRender", "ActionCamX.HideCameraWorldModel", function()
