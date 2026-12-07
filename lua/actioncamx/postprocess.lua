@@ -19,6 +19,14 @@ local chromaMaterial = CreateMaterial("actioncamx_chroma", "UnlitGeneric", {
 local shearMaterial = CreateMaterial("actioncamx_shear", "UnlitGeneric", {
  ["$basetexture"] = screenTexture:GetName(), ["$ignorez"] = 1, ["$nocull"] = 1
 })
+-- The framebuffer keeps a zero alpha over the viewmodel, and Source's additive
+-- blend multiplies by the source alpha. Adding black at full alpha rewrites the
+-- alpha channel without touching the colours, so the additive channel passes
+-- keep the weapon instead of painting it black.
+local alphaFill = CreateMaterial("actioncamx_alpha", "UnlitGeneric", {
+ ["$basetexture"] = "vgui/white", ["$vertexcolor"] = 1, ["$vertexalpha"] = 1,
+ ["$additive"] = 1, ["$ignorez"] = 1, ["$nocull"] = 1
+})
 local boundTextures = {}
 local function bindScreen(material, key)
  local texture = render.GetScreenEffectTexture()
@@ -108,6 +116,10 @@ end)
 -- colour channels sampled at slightly different magnifications, then the lens
 -- mesh warps the result so the fringes follow the barrel bend.
 local function chromaticAberration(x,w,h,strength)
+ -- The additive passes below read the frame's alpha; see alphaFill.
+ surface.SetMaterial(alphaFill)
+ surface.SetDrawColor(0,0,0,255)
+ surface.DrawTexturedRect(x,0,w,h)
  render.UpdateScreenEffectTexture()
  local texture = bindScreen(chromaMaterial,"chroma")
  local texW, texH = texture:Width(), texture:Height()
