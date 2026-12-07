@@ -37,7 +37,7 @@ Console commands:
 
 - `actioncamx 0/1`, `actioncamx_toggle` — disable, enable, or toggle the camera.
 - `actioncamx_menu` opens settings. `actioncamx_reset` restores the Eyes interface and full-screen framing while preserving language and enabled state.
-- `actioncamx_fov 110`, `actioncamx_smoothing 0/1`, `actioncamx_smooth_amount 0.95`, `actioncamx_camera_smoothing 0/1` — field of view, angle smoothing, and camera position smoothing.
+- `actioncamx_fov 110`, `actioncamx_smoothing 0/1`, `actioncamx_smooth_amount 0.95` — field of view and smoothing.
 - `actioncamx_lens_zoom 1`, `actioncamx_sharpness 0/1`, `actioncamx_aim 0/1` — shared zoom, sharpness, and aim point.
 - `actioncamx_axon_distortion 0.5`, `actioncamx_lens_render_scale 2` — Axon Body distortion and shared render scale.
 - `actioncamx_interface_type gopro`, `actioncamx_gopro_distortion 0.55`, `actioncamx_gopro_zoom 1` — GoPro interface and lens settings.
@@ -48,8 +48,6 @@ Console commands:
 Other settings are also available as `actioncamx_*` console variables and are linked to the menu controls.
 
 The Position tab sets the camera roll in world space, independent of weapon animations. Its default is 0 degrees, keeping the camera level. Camera orientation is calculated in `lua/actioncamx/camera.lua`; settings and preset values are stored as client ConVars.
-
-**Camera smoothing** in the Camera tab is enabled by default. It damps abrupt attachment and animation movement of the camera position, such as quick weapon moves or side-to-side walking. **Smooth camera angles** separately smooths rotation; both options work independently, and their values are saved in presets.
 
 **Detached camera** in the Camera tab is enabled by default. With the default `forward` attachment, the camera starts at the model's eyes and turns with the player's view. When the body is visible, the camera adjusts its position to keep the head outside the frame. Turn Detached camera off to apply the offsets directly to the selected attachment.
 

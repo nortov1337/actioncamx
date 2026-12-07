@@ -2,7 +2,7 @@ local defs = {
  enabled={"1",0,1}, language={"en"}, fov={"110",15,179}, attachment={"forward"}, detached_camera={"1",0,1},
  pos_x={"5",-50,50}, pos_y={"0",-50,50}, pos_z={"0",-50,50},
  ang_p={"0",-180,180}, ang_y={"0",-180,180}, ang_r={"0",-180,180}, znear={"2",0.01,25},
- smoothing={"1",0,1}, smooth_amount={"0.95",0,0.999}, camera_smoothing={"1",0,1}, draw_body={"1",0,1}, pause_tools={"0",0,1},
+ smoothing={"1",0,1}, smooth_amount={"0.95",0,0.999}, draw_body={"1",0,1}, pause_tools={"0",0,1},
  interface_text_default_date={"{date} {time}"}, interface_text_default_health={"▰ {health}%"},
  interface_text_axon_date={"{date} {time} {timezone}"}, interface_text_axon_device={"AXON BODY 3  X00000000"},
  interface_type={"eyes"}, hud={"0",0,1}, standard_crosshair={"1",0,1}, hide_camera_model={"1",0,1},
