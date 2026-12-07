@@ -1,7 +1,6 @@
 local ui, S = ActionCamX.UI, ActionCamX.Settings
 local colors = ui.colors
 local menu, refreshMenu, currentTab = nil, nil, "camera"
-local menuShown = CreateClientConVar("actioncamx_menu_shown", "0", true, false, "Action Cam X: menu was opened automatically")
 local sliderDecimals = {
  smooth_amount=3, eye_blur_strength=2,
  eye_clear_area=2, vignette=2, brightness=2, contrast=2, saturation=2,
@@ -157,9 +156,7 @@ function ActionCamX.OpenMenu()
 end
 
 local function openStartupMenu()
- if not S.enabled:GetBool() or menuShown:GetBool() then return end
- menuShown:SetBool(true)
- ActionCamX.OpenMenu()
+ if S.enabled:GetBool() then ActionCamX.OpenMenu() end
 end
 
 hook.Add("InitPostEntity", "ActionCamX.MenuOnMapLoad", function()
@@ -173,3 +170,9 @@ end,"ActionCamX.MenuLanguage")
 cvars.AddChangeCallback(S.interface_type:GetName(),function()
  timer.Simple(0,function() if IsValid(menu) and refreshMenu and currentTab == "interface" then refreshMenu() end end)
 end,"ActionCamX.MenuInterfaceType")
+
+cvars.AddChangeCallback(S.enabled:GetName(),function(_,oldValue,newValue)
+ if tonumber(oldValue) == 0 and tonumber(newValue) ~= 0 then
+  timer.Simple(0,function() if S.enabled:GetBool() then ActionCamX.OpenMenu() end end)
+ end
+end,"ActionCamX.MenuOnEnable")
