@@ -148,14 +148,20 @@ hook.Add("HUDPaint", "ActionCamX.Display", function()
   elseif px then aim(px, py, S.aim_scale:GetFloat()) end
  end
 end)
+-- hud is 0 for the usual HUD, 1 for the full HUD, and 2 for a completely hidden HUD.
 hook.Add("HUDShouldDraw", "ActionCamX.HUD", function(name)
+ local mode = S.hud:GetInt()
+ if mode == 2 then return false end
  if not ActionCamX.Active() then return end
+ if mode == 0 then
+  if name == "CHudCrosshair" then return false end
+  if name ~= "CHudGMod" and name ~= "CHudWeaponSelection" and name ~= "CHudChat" then return false end
+  return
+ end
  if name == "CHudCrosshair" then
   -- The game crosshair belongs to the HUD; the replacement follows the aim point.
-  if not S.hud:GetBool() then return false end
   if S.aim:GetBool() and S.aim_2d:GetBool() and S.standard_crosshair:GetBool() then return false end
   return S.standard_crosshair:GetBool()
  end
- if not S.hud:GetBool() and name ~= "CHudGMod" and name ~= "CHudWeaponSelection" and name ~= "CHudChat" then return false end
 end)
 list.Set("PostProcess", "Action Cam X", {icon="actioncamx/postprocess.png",convar="actioncamx",category="#shaders_pp",cpanel=function(panel) panel:Button(ActionCamX.T("open"),"actioncamx_menu") end})

@@ -10,7 +10,7 @@ local sliderDecimals = {
 local pages = {
  camera={{"bool","enabled"},{"bool","detached_camera"},{"slider","fov"},{"attachment"},{"slider","znear"},{"bool","smoothing"},{"slider","smooth_amount"},{"bool","draw_body"}},
  position={{"slider","pos_x"},{"slider","pos_y"},{"slider","pos_z"},{"slider","ang_p"},{"slider","ang_y"},{"slider","ang_r"}},
- interface={{"interface_type"},{"bool","pause_tools"},{"bool","hud"},{"bool","hide_camera_model"},{"disable_hud"},{"bool","overlay"},{"bool","ratio"},--[[ {"bool","monolithic"}, ]] {"lens"},{"bool","lens_enhance"},{"lens_render_scale"},{"bool","sharpness"},{"slider","sharpen_strength"},{"slider","sharpen_distance"},{"bool","death_noise"},{"eye_effects"},{"slider","brightness"},{"slider","contrast"},{"slider","saturation"}},
+ interface={{"interface_type"},{"bool","pause_tools"},{"hud_mode"},{"bool","hide_camera_model"},{"bool","overlay"},{"bool","ratio"},--[[ {"bool","monolithic"}, ]] {"lens"},{"bool","lens_enhance"},{"lens_render_scale"},{"bool","sharpness"},{"slider","sharpen_strength"},{"slider","sharpen_distance"},{"bool","death_noise"},{"eye_effects"},{"slider","brightness"},{"slider","contrast"},{"slider","saturation"}},
  aimtab={{"bool","aim"},{"bool","aim_2d"},{"standard_crosshair"},{"slider","aim_scale"},{"slider","aim_style"},{"slider","aim_alpha"},{"slider","aim_r"},{"slider","aim_g"},{"slider","aim_b"}}
 }
 local function addButton(panel, label, fn)
@@ -79,10 +79,22 @@ local function build(panel, tab, refresh)
    addToggle(panel, key)
   elseif kind == "standard_crosshair" then
    if S.aim_2d:GetBool() then addToggle(panel, "standard_crosshair") end
-  elseif kind == "disable_hud" then
-   local cv=GetConVar("cl_drawhud")
-   local b=ui.Toggle(panel,ActionCamX.T("disable_hud"),not cv:GetBool(),function() return not cv:GetBool() end) b:Dock(TOP)
-   b.DoClick=function() RunConsoleCommand("cl_drawhud",cv:GetBool() and "0" or "1") end
+  elseif kind == "hud_mode" then
+   local cv=S.hud
+   local choices={{1,"hud_on"},{0,"hud_off"},{2,"hud_off_full"}}
+   local label=ui.Label(panel,ActionCamX.T("hud_game"),"ACX.Body") label:Dock(TOP)
+   local combo=ui.ComboBox(panel) combo:Dock(TOP) combo:SetTall(28) combo:DockMargin(0,4,0,8)
+   for _,choice in ipairs(choices) do combo:AddChoice(ActionCamX.T(choice[2]),choice[1]) end
+   combo.OnSelect=function(_,_,_,value) RunConsoleCommand(cv:GetName(),tostring(value)) end
+   local function update(self)
+    local value=cv:GetInt()
+    if self.hudMode==value then return end
+    self.hudMode=value
+    for _,choice in ipairs(choices) do
+     if choice[1]==value then self:SetValue(ActionCamX.T(choice[2])) break end
+    end
+   end
+   combo.Think=update update(combo)
   elseif kind == "slider" then
    addSlider(panel, key)
   elseif kind == "lens" then
