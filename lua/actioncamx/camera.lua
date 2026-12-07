@@ -101,6 +101,40 @@ local function addBoxCorners(points, mins, maxs, origin, matrix)
  end
 end
 
+local function getDepthRange(entity, pos, forward)
+ if not IsValid(entity) then return end
+ local mins, maxs = entity:GetRenderBounds()
+ if not mins or not maxs then return end
+ local origin, angles = entity:GetPos(), entity:GetAngles()
+ local scale = entity:GetModelScale()
+ scale = scale > 0 and scale or 1
+ local near, far = math.huge, -math.huge
+ for _, x in ipairs({mins.x, maxs.x}) do
+  for _, y in ipairs({mins.y, maxs.y}) do
+   for _, z in ipairs({mins.z, maxs.z}) do
+    local corner = LocalToWorld(Vector(x, y, z) * scale, Angle(), origin, angles)
+    local depth = (corner - pos):Dot(forward)
+    near = math.min(near, depth)
+    far = math.max(far, depth)
+   end
+  end
+ end
+ return near, far
+end
+
+local function getWeaponDepthRange(ply, pos, forward, worldModel)
+ local near, far
+ local function add(entity)
+  local entityNear, entityFar = getDepthRange(entity, pos, forward)
+  if not entityNear then return end
+  near = near and math.min(near, entityNear) or entityNear
+  far = far and math.max(far, entityFar) or entityFar
+ end
+ add(ply:GetViewModel())
+ if worldModel then add(ply:GetActiveWeapon()) end
+ return near, far
+end
+
 local function headInView(ply, eyes, pos, ang, fov, znear)
  local points = {}
  local scale = ply:GetModelScale()
@@ -228,6 +262,14 @@ hook.Add("CalcView", "ActionCamX.Camera", function(ply, origin, angles)
  end
  local tr = util.TraceHull({start=origin, endpos=pos, filter={ply, rag}, mins=Vector(-10,-10,-10), maxs=Vector(10,10,10)})
  if tr.Hit then pos = tr.HitPos end
+ -- The camera can move into the weapon. Pull the near plane in front of the
+ -- nearest weapon geometry so the viewmodel and held world model are not cut.
+ if entity == ply then
+  local weaponNear, weaponFar = getWeaponDepthRange(ply, pos, ang:Forward(), drawBody and not tr.Hit)
+  if weaponNear and weaponFar > 0 and weaponNear < znear then
+   znear = math.min(znear, math.max(0.1, weaponNear - 0.1))
+  end
+ end
  return {origin=pos, angles=ang, fov=fov, drawviewer=drawBody and not tr.Hit, znear=znear}
 end)
 
