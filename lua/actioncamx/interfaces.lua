@@ -2,8 +2,10 @@ local S = ActionCamX.Settings
 local D = ActionCamX.Definitions
 
 surface.CreateFont("ACX.Overlay", {font="Arial", size=32, weight=800, extended=true})
-surface.CreateFont("ACX.Axon", {font="Arial", size=22, weight=700, extended=true})
-surface.CreateFont("ACX.AxonSmall", {font="Arial", size=16, weight=700, extended=true})
+-- The real body camera burns a monospaced grotesque into the image; Roboto
+-- Mono ships with the addon so every client gets the same letterforms.
+surface.CreateFont("ACX.Axon", {font="Roboto Mono", size=23, weight=700, extended=true})
+surface.CreateFont("ACX.AxonSmall", {font="Roboto Mono", size=17, weight=700, extended=true})
 
 -- Text settings are registered with the other archived convars.
 local function textField(key, label)
@@ -34,16 +36,16 @@ local axonText={
 }
 -- Each type declares its editable text fields and draws inside the image bounds.
 ActionCamX.Interfaces = {
- {id="default", label="interface_default", defaultHeight=1, defaults={ratio="0",sharpness="1",death_noise="1"}, textFields=defaultText, draw=function(x,w,h)
+ {id="default", label="interface_default", defaultHeight=1, overlay=true, defaults={ratio="0",sharpness="1",death_noise="1"}, textFields=defaultText, draw=function(x,w,h)
   local ply=LocalPlayer() local hp=math.Clamp(ply:Health()/math.max(ply:GetMaxHealth(),1),0,1)
   draw.SimpleText(formatText(defaultText[1]),"ACX.Overlay",x+15,15,color_white)
   draw.SimpleText(formatText(defaultText[2]),"ACX.Overlay",x+w-15,15,hp <= 0.25 and Color(255,35,35) or color_white,TEXT_ALIGN_RIGHT)
  end},
- {id="axon_body", label="interface_axon", defaultHeight=-5, defaults={ratio="1",sharpness="1",death_noise="1"}, textFields=axonText, draw=function(x,w,h)
+ {id="axon_body", label="interface_axon", defaultHeight=-5, overlay=true, defaults={ratio="1",sharpness="1",death_noise="1"}, textFields=axonText, draw=function(x,w,h)
   local right=x+w-18
   axonIcon(right-26,17)
-  draw.SimpleText(formatText(axonText[1]),"ACX.Axon",right-32,14,color_white,TEXT_ALIGN_RIGHT)
-  draw.SimpleText(formatText(axonText[2]),"ACX.AxonSmall",right-32,39,color_white,TEXT_ALIGN_RIGHT)
+  draw.SimpleTextOutlined(formatText(axonText[1]),"ACX.Axon",right-32,13,color_white,TEXT_ALIGN_RIGHT,TEXT_ALIGN_TOP,1,color_black)
+  draw.SimpleTextOutlined(formatText(axonText[2]),"ACX.AxonSmall",right-32,39,color_white,TEXT_ALIGN_RIGHT,TEXT_ALIGN_TOP,1,color_black)
  end},
  {id="eyes", label="interface_eyes", defaultHeight=tonumber(D.pos_z[1]), defaults={
   ratio=D.ratio[1], sharpness=D.sharpness[1],
