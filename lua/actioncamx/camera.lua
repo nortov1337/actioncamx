@@ -3,6 +3,41 @@ local drawHUD = GetConVar("cl_drawhud")
 local smoothed
 local previousEntity, previousAttachment, previousDetached
 local weaponHudReady
+local headHidden, headBones
+local hiddenHeadScale, visibleHeadScale = Vector(0.001, 0.001, 0.001), Vector(1, 1, 1)
+
+local function restoreHead()
+ if not headHidden then return end
+ if IsValid(headHidden) then
+  for _, bone in ipairs(headBones) do
+   headHidden:ManipulateBoneScale(bone, visibleHeadScale)
+  end
+  headHidden:InvalidateBoneCache()
+ end
+ headHidden, headBones = nil, nil
+end
+
+local function hideHead(ply)
+ if headHidden == ply then return end
+ restoreHead()
+ local bones, seen = {}, {}
+ local set = ply:GetHitboxSet() or 0
+ for hitbox = 0, (ply:GetHitBoxCount(set) or 0) - 1 do
+  if ply:GetHitBoxHitGroup(hitbox, set) == HITGROUP_HEAD then
+   local bone = ply:GetHitBoxBone(hitbox, set)
+   if bone and bone >= 0 and not seen[bone] then
+    seen[bone] = true
+    bones[#bones + 1] = bone
+   end
+  end
+ end
+ local head = ply:LookupBone("ValveBiped.Bip01_Head1")
+ if head and head >= 0 and not seen[head] then bones[#bones + 1] = head end
+ if #bones == 0 then return end
+ for _, bone in ipairs(bones) do ply:ManipulateBoneScale(bone, hiddenHeadScale) end
+ ply:InvalidateBoneCache()
+ headHidden, headBones = ply, bones
+end
 
 local function getAttachment(entity, name)
  local id = entity:LookupAttachment(name)
@@ -24,7 +59,7 @@ local function addBoxCorners(points, mins, maxs, origin, matrix)
  end
 end
 
-local function clearHeadFromView(ply, eyes, pos, ang, fov, znear, direction)
+local function headInView(ply, eyes, pos, ang, fov, znear)
  local points = {}
  local scale = ply:GetModelScale()
  -- Cover the neck below the eyes and pad hitboxes for geometry outside them.
@@ -42,13 +77,11 @@ local function clearHeadFromView(ply, eyes, pos, ang, fov, znear, direction)
  end
 
  local forward, up, right = ang:Forward(), ang:Up(), ang:Right()
- if forward:Dot(direction) < 0 then direction = -direction end
  -- Source expresses the configured horizontal FOV at a 4:3 aspect ratio.
  local vertical = math.tan(math.rad(fov * 0.5)) * 0.75
  local horizontal = vertical * ScrW() / math.max(ScrH(), 1)
  local planes = {forward, forward * vertical + up, forward * vertical - up,
   forward * horizontal + right, forward * horizontal - right}
- local distance = math.huge
  for i, plane in ipairs(planes) do
   plane:Normalize()
   local depth = pos:Dot(plane) + (i == 1 and znear or 0)
@@ -56,13 +89,10 @@ local function clearHeadFromView(ply, eyes, pos, ang, fov, znear, direction)
   for _, point in ipairs(points) do
    furthest = math.max(furthest, point:Dot(plane))
   end
-  local overlap = furthest - depth + scale
-  if overlap <= 0 then return pos end
-  local advance = direction:Dot(plane)
-  if advance > 0.0001 then distance = math.min(distance, overlap / advance) end
+  -- A box behind any frustum plane cannot reach the image.
+  if furthest - depth + scale <= 0 then return false end
  end
- -- Moving past just one frustum plane keeps the head out of the image.
- return pos + direction * distance
+ return true
 end
 
 function ActionCamX.Active()
@@ -94,6 +124,7 @@ local function getHiddenCameraWeapon()
 end
 
 hook.Add("CalcView", "ActionCamX.Camera", function(ply, origin, angles)
+ restoreHead()
  if not ActionCamX.Active() then return end
  local rag = ply:GetRagdollEntity()
  if GetViewEntity() ~= ply and GetViewEntity() ~= rag then smoothed = nil return end
@@ -131,11 +162,17 @@ hook.Add("CalcView", "ActionCamX.Camera", function(ply, origin, angles)
   -- The offset and view use the same yaw after smoothing.
   local yaw = Angle(0, ang.y, 0)
   pos = LocalToWorld(offset, Angle(), anchor, yaw)
-  if drawBody then pos = clearHeadFromView(ply, anchor, pos, ang, fov, znear, yaw:Forward()) end
+  if drawBody and headInView(ply, anchor, pos, ang, fov, znear) then hideHead(ply) end
  end
  local tr = util.TraceHull({start=origin, endpos=pos, filter={ply, rag}, mins=Vector(-10,-10,-10), maxs=Vector(10,10,10)})
  if tr.Hit then pos = tr.HitPos end
  return {origin=pos, angles=ang, fov=fov, drawviewer=drawBody and not tr.Hit, znear=znear}
+end)
+
+-- CalcView restores the head at the start of every frame, so this only guards
+-- against another hook returning a view before the camera hook runs.
+hook.Add("Think", "ActionCamX.RestoreHead", function()
+ if headHidden and not ActionCamX.Active() then restoreHead() end
 end)
 
 hook.Add("PreRender", "ActionCamX.HideCameraWorldModel", function()

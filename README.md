@@ -49,7 +49,7 @@ Other settings are also available as `actioncamx_*` console variables and are li
 
 The Position tab sets the camera roll in world space, independent of weapon animations. Its default is 0 degrees, keeping the camera level. Camera orientation is calculated in `lua/actioncamx/camera.lua`; settings and preset values are stored as client ConVars.
 
-**Detached camera** in the Camera tab is enabled by default. With the default `forward` attachment, the camera starts at the model's eyes and turns with the player's view. When the body is visible, the camera adjusts its position to keep the head outside the frame. Turn Detached camera off to apply the offsets directly to the selected attachment.
+**Detached camera** in the Camera tab is enabled by default. With the default `forward` attachment, the camera starts at the model's eyes and turns with the player's view. When the body is visible, the player's head is hidden while it would appear in the frame, so the forward offset moves the camera in both directions. Turn Detached camera off to apply the offsets directly to the selected attachment.
 
 Interface text settings are registered with the other client settings before the overlays and menu are loaded. The shared settings table is retained when settings are reloaded so existing components keep access to the same ConVars.
 
