@@ -13,11 +13,11 @@ The Interface tab controls the game HUD with a single **Game HUD** option: **On*
 
 ## Interface types
 
-The Interface tab selects the camera style. Default keeps the original display, Axon Body provides a body-camera timestamp, Eyes adds adjustable peripheral blur and edge shading, and GoPro adds a wide-angle lens effect and a viewfinder. Eyes is selected by default. Presets save the interface type and its settings.
+The Interface tab selects the camera style. Default keeps the original display, Axon Body provides a body-camera timestamp, Eyes adds adjustable peripheral blur and edge shading, and GoPro applies a wide-angle lens with action-camera image effects. Eyes is selected by default. Presets save the interface type and its settings.
 
 Every interface, including Axon Body, has **Lens distortion** and **Lens zoom** in the Interface tab. Distortion bends and widens the edges, and zoom crops toward the center. Set distortion to 0 and zoom to 1 for a straight, uncropped image. Axon Body has its own distortion value, preset to 0.5. Default and Eyes share distortion with each other. GoPro keeps its own distortion and zoom. Use **Camera → Field of view** to adjust how much of the scene the camera sees. Distortion widens the rendered field of view by the same factor it bends the frame, so the center of the image keeps its native sharpness instead of being stretched; the camera's configured field of view still describes the center. **Lens zoom** remains a regular digital crop.
 
-Choose **Interface → Interface type → GoPro** for a wide-angle viewfinder. The frame stays clean: only the lens distortion and zoom are applied, with no corner marks or other on-screen graphics. Selecting GoPro turns off **Enable aim point** and the standard crosshair; both can be turned back on in the Aim point tab. The **Camera overlay** switch does not add anything to this interface.
+Choose **Interface → Interface type → GoPro** for an action-camera look. The frame stays clean: with no corner marks or other on-screen graphics, the image gets the lens distortion and zoom plus three GoPro-only effects. **Rolling shutter** leans vertical lines while the camera turns, **Edge chromatic aberration** splits colour fringes toward the corners, and **Sensor grain** adds flickering sensor noise. The three sliders are in the Interface tab and can be set to 0. Selecting GoPro turns off **Enable aim point** and the standard crosshair; both can be turned back on in the Aim point tab. The **Camera overlay** switch does not add anything to this interface.
 
 Selecting an interface type in the menu applies its recommended display settings. Axon Body, Eyes, and GoPro default to Original resolution (the full screen aspect ratio). When disabled, the image is framed at 4:3. Loading a preset restores its own settings without reapplying type defaults.
 
@@ -39,6 +39,7 @@ Console commands:
 - `actioncamx_lens_zoom 1`, `actioncamx_sharpness 0/1`, `actioncamx_aim 0/1` — shared zoom, sharpness, and aim point.
 - `actioncamx_axon_distortion 0.5` — Axon Body distortion.
 - `actioncamx_interface_type gopro`, `actioncamx_gopro_distortion 0.55`, `actioncamx_gopro_zoom 1` — GoPro interface and lens settings.
+- `actioncamx_gopro_jello 0.5`, `actioncamx_gopro_chroma 0.7`, `actioncamx_gopro_grain 0.3` — GoPro rolling shutter, chromatic aberration, and sensor grain.
 - `actioncamx_fisheye 0/1` and `actioncamx_fisheye_amount 0.065` still control the shared distortion value for compatibility with existing configurations and presets.
 - `actioncamx_record` or `actioncamx_record death` — start recording manually or until death; `actioncamx_stoprecord` — stop recording.
 - `actioncamx_language en/ru` — interface language.

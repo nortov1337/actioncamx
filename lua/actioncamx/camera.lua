@@ -3,6 +3,7 @@ local drawHUD = GetConVar("cl_drawhud")
 local smoothed
 local deathAngles
 local previousEntity, previousAttachment, previousDetached
+local lastCameraTime, lastCameraYaw
 local weaponHudReady
 local hiddenViewModel
 local headHidden, headBones
@@ -73,6 +74,11 @@ local function hideArms(ply)
  for _, bone in ipairs(bones) do ply:ManipulateBoneScale(bone, hiddenArmScale) end
  ply:InvalidateBoneCache()
  armHidden, armBones = ply, bones
+end
+
+local function resetCameraMotion()
+ lastCameraTime, lastCameraYaw = nil, nil
+ ActionCamX.CameraYawRate = 0
 end
 
 local function getAttachment(entity, name)
@@ -161,23 +167,23 @@ end
 
 hook.Add("CalcView", "ActionCamX.Camera", function(ply, origin, angles)
  restoreHead()
- if not ActionCamX.Active() then return end
+ if not ActionCamX.Active() then resetCameraMotion() return end
  local rag = ply:GetRagdollEntity()
  if ply:Alive() then
   local viewEntity = GetViewEntity()
-  if viewEntity ~= ply and viewEntity ~= rag then smoothed = nil return end
+  if viewEntity ~= ply and viewEntity ~= rag then smoothed = nil resetCameraMotion() return end
  else
   local observer = ply:GetObserverTarget()
   if IsValid(observer) and observer ~= ply and observer ~= rag then
    -- Spectating another entity: leave its camera alone.
-   smoothed = nil return
+   smoothed = nil resetCameraMotion() return
   end
  end
  local entity = IsValid(rag) and rag or ply
  local name = S.attachment:GetString()
  local detached = S.detached_camera:GetBool() and entity == ply and ply:Alive() and name == "forward"
  local att = not detached and getAttachment(entity, name)
- if not detached and not att then smoothed = nil return end
+ if not detached and not att then smoothed = nil resetCameraMotion() return end
  if entity ~= previousEntity or name ~= previousAttachment or detached ~= previousDetached then smoothed = nil end
  previousEntity, previousAttachment, previousDetached = entity, name, detached
 
@@ -202,6 +208,15 @@ hook.Add("CalcView", "ActionCamX.Camera", function(ply, origin, angles)
  local fov, znear = S.fov:GetFloat(), S.znear:GetFloat()
  local lensScale = ActionCamX.Lens.GetFovScale(ActionCamX.GetInterface().id)
  if lensScale > 1 then fov = ActionCamX.Lens.WidenFov(fov, lensScale) end
+ -- Yaw speed drives the GoPro rolling-shutter skew in postprocess.lua.
+ local now = RealTime()
+ if lastCameraTime then
+  local dt = math.Clamp(now - lastCameraTime, 0.001, 0.1)
+  local rate = math.Clamp(math.AngleDifference(ang.y, lastCameraYaw) / dt, -720, 720)
+  ActionCamX.CameraYawRate = Lerp(math.Clamp(dt * 15, 0, 1), ActionCamX.CameraYawRate or 0, rate)
+ end
+ lastCameraTime, lastCameraYaw = now, ang.y
+ ActionCamX.CameraFov = fov
  local drawBody = S.draw_body:GetBool()
  if detached then
   local eyes = getAttachment(ply, "eyes")

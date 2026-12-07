@@ -2,6 +2,27 @@ local S = ActionCamX.Settings
 local sights = {Material("action_cam_crosshairs/crosshair1.png"), Material("action_cam_crosshairs/crosshair2.png")}
 local blur = Material("pp/blurscreen")
 local gradientLeft = Material("gui/gradient")
+local grain = CreateMaterial("actioncamx_grain", "UnlitGeneric", {
+ ["$basetexture"] = "actioncamx/grain.png", ["$vertexcolor"] = 1, ["$vertexalpha"] = 1,
+ ["$additive"] = 1, ["$ignorez"] = 1, ["$nocull"] = 1
+})
+local screenTexture = render.GetScreenEffectTexture()
+local chromaMaterial = CreateMaterial("actioncamx_chroma", "UnlitGeneric", {
+ ["$basetexture"] = screenTexture:GetName(), ["$vertexcolor"] = 1, ["$vertexalpha"] = 1,
+ ["$additive"] = 1, ["$ignorez"] = 1, ["$nocull"] = 1
+})
+local shearMaterial = CreateMaterial("actioncamx_shear", "UnlitGeneric", {
+ ["$basetexture"] = screenTexture:GetName(), ["$ignorez"] = 1, ["$nocull"] = 1
+})
+local boundTextures = {}
+local function bindScreen(material, key)
+ local texture = render.GetScreenEffectTexture()
+ if boundTextures[key] ~= texture then
+  material:SetTexture("$basetexture", texture)
+  boundTextures[key] = texture
+ end
+ return texture
+end
 local function bounds()
  local w = S.ratio:GetBool() and ScrW() or math.min(ScrW(), ScrH() * 4 / 3)
  return (ScrW()-w)/2, w
@@ -78,6 +99,80 @@ hook.Add("PostDrawTranslucentRenderables", "ActionCamX.Aim", function(depth, sky
  local tr=traceAim() if not tr.Hit then return end
  cam.Start3D2D(tr.HitPos+tr.HitNormal*0.1, tr.HitNormal:Angle()+Angle(90,0,0), 0.1) aim(0,0,1) cam.End3D2D()
 end)
+-- GoPro lenses fringe hardest at the corners. The frame is rebuilt from three
+-- colour channels sampled at slightly different magnifications, then the lens
+-- mesh warps the result so the fringes follow the barrel bend.
+local function chromaticAberration(x,w,h,strength)
+ render.UpdateScreenEffectTexture()
+ local texture = bindScreen(chromaMaterial,"chroma")
+ local texW, texH = texture:Width(), texture:Height()
+ local centerX, centerY = x+w/2, h/2
+ local centerU, centerV = centerX/texW, centerY/texH
+ local halfW, halfH = w/2, h/2
+ local amount = 0.003*strength
+ draw.NoTexture() surface.SetDrawColor(0,0,0,255) surface.DrawRect(x,0,w,h)
+ surface.SetMaterial(chromaMaterial)
+ local function channel(r,g,b,scale)
+  local width, height = w*scale, h*scale
+  local u, v = halfW/scale/texW, halfH/scale/texH
+  surface.SetDrawColor(r,g,b,255)
+  surface.DrawTexturedRectUV(centerX-width/2,centerY-height/2,width,height,
+   centerU-u,centerV-v,centerU+u,centerV+v)
+ end
+ channel(255,0,0,1+amount)
+ channel(0,255,0,1)
+ channel(0,0,255,1-amount)
+end
+-- A rolling shutter exposes the frame row by row, so turning the camera leans
+-- vertical lines. Drawing the frame in thin strips reproduces that skew.
+local function rollingShutter(x,w,h,strength)
+ local rate = ActionCamX.CameraYawRate or 0
+ if strength <= 0 or math.abs(rate) < 1 then return end
+ local fov = math.max(ActionCamX.CameraFov or S.fov:GetFloat(), 1)
+ local shear = math.Clamp(-rate/60/fov*w*strength, -w*0.05, w*0.05)
+ if math.abs(shear) < 0.5 then return end
+ render.UpdateScreenEffectTexture()
+ local texture = bindScreen(shearMaterial,"shear")
+ local texW, texH = texture:Width(), texture:Height()
+ local baseU = x/texW
+ surface.SetMaterial(shearMaterial)
+ surface.SetDrawColor(255,255,255,255)
+ local strips = math.Clamp(math.ceil(h/32),12,48)
+ for i=0,strips-1 do
+  local v0, v1 = i/strips, (i+1)/strips
+  local offset = ((v0+v1)*0.5-0.5)*shear
+  local u = baseU-offset/texW
+  surface.DrawTexturedRectUV(x,v0*h,w,(v1-v0)*h,u,v0*h/texH,u+w/texW,v1*h/texH)
+ end
+end
+local function hash(seed)
+ return (math.sin(seed*12.9898)*43758.5453) % 1
+end
+-- Sensor grain is tiled from a small noise texture with a fresh random window
+-- for every cell, so it flickers without a full-screen noise texture.
+local function sensorGrain(x,w,h,strength)
+ local brightness = math.floor(60*strength)
+ if brightness <= 0 then return end
+ local frame = math.floor(RealTime()*24)
+ local size = math.Clamp(w/6,192,320)
+ local columns = math.max(1,math.ceil(w/size))
+ local rows = math.max(1,math.ceil(h/size))
+ local window = 0.5
+ surface.SetMaterial(grain)
+ surface.SetDrawColor(brightness,brightness,brightness,255)
+ for row=0,rows-1 do
+  local y0 = math.floor(row*h/rows)
+  local y1 = math.floor((row+1)*h/rows)
+  for column=0,columns-1 do
+   local x0 = x+math.floor(column*w/columns)
+   local x1 = x+math.floor((column+1)*w/columns)
+   local seed = frame*131+(row*columns+column)*7
+   local u = hash(seed)*(1-window)
+   local v = hash(seed+1)*(1-window)
+   surface.DrawTexturedRectUV(x0,y0,x1-x0,y1-y0,u,v,u+window,v+window)
+  end
+ end
+end
 local function eyeEffects(x,w,h)
  if S.eye_blur:GetBool() and S.eye_blur_strength:GetFloat()>0 then
   -- Blur only outside an elliptical central field; the centre stays sharp.
@@ -105,13 +200,20 @@ local function eyeEffects(x,w,h)
 end
 local function effects(x,w)
  local interfaceId = ActionCamX.GetInterface().id
+ local goPro = interfaceId == "gopro"
+ if goPro then
+  local strength = S.gopro_chroma:GetFloat()
+  if strength > 0 then chromaticAberration(x,w,ScrH(),strength) end
+ end
  ActionCamX.Lens.Draw(interfaceId, x, w, ScrH())
+ if goPro then rollingShutter(x,w,ScrH(),S.gopro_jello:GetFloat()) end
  if S.sharpness:GetBool() then DrawSharpen(S.sharpen_strength:GetFloat(),S.sharpen_distance:GetFloat()) end
  if S.death_noise:GetBool() and not LocalPlayer():Alive() then DrawMaterialOverlay("effects/tvscreen_noise002a",0) end
  if S.brightness:GetFloat() ~= 0 or S.contrast:GetFloat() ~= 1 or S.saturation:GetFloat() ~= 1 then
   DrawColorModify({["$pp_colour_addr"]=0,["$pp_colour_addg"]=0,["$pp_colour_addb"]=0,["$pp_colour_brightness"]=S.brightness:GetFloat(),["$pp_colour_contrast"]=S.contrast:GetFloat(),["$pp_colour_colour"]=S.saturation:GetFloat(),["$pp_colour_mulr"]=0,["$pp_colour_mulg"]=0,["$pp_colour_mulb"]=0})
  end
  if interfaceId == "eyes" then eyeEffects(x,w,ScrH()) end
+ if goPro then sensorGrain(x,w,ScrH(),S.gopro_grain:GetFloat()) end
 end
 hook.Remove("RenderScene", "ActionCamX.LowQuality")
 hook.Remove("RenderScene", "ActionCamX.LensCapture")

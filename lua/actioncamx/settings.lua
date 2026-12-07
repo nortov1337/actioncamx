@@ -10,6 +10,7 @@ local defs = {
  death_noise={"0",0,1}, monolithic={"0",0,1},
  fisheye_amount={"0.065",0,0.2}, sharpen_strength={"0.5",0,2}, sharpen_distance={"3",0,10},
  lens_zoom={"1",1,1.5}, axon_distortion={"0.5",0,1}, gopro_distortion={"0.55",0,1}, gopro_zoom={"1",1,1.5},
+ gopro_chroma={"0.7",0,1}, gopro_grain={"0.3",0,1}, gopro_jello={"0.5",0,1},
  eye_blur={"1",0,1}, eye_blur_strength={"2",0,8}, eye_clear_area={"0.7",0.4,0.95}, vignette={"0.15",0,1},
  brightness={"0",-0.5,0.5}, contrast={"1",0,2}, saturation={"1",0,2},
  aim={"1",0,1}, aim_2d={"1",0,1}, aim_scale={"0.2",0.05,2}, aim_style={"1",1,3}, aim_alpha={"255",0,255},

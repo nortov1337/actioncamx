@@ -5,12 +5,12 @@ local sliderDecimals = {
  smooth_amount=3, eye_blur_strength=2,
  eye_clear_area=2, vignette=2, brightness=2, contrast=2, saturation=2,
  sharpen_strength=2, sharpen_distance=2, znear=2, aim_scale=2,
- lens_zoom=2, gopro_zoom=2
+ lens_zoom=2, gopro_zoom=2, gopro_chroma=2, gopro_grain=2, gopro_jello=2
 }
 local pages = {
  camera={{"bool","enabled"},{"bool","detached_camera"},{"slider","fov"},{"attachment"},{"slider","znear"},{"bool","smoothing"},{"slider","smooth_amount"},{"bool","draw_body"}},
  position={{"slider","pos_x"},{"slider","pos_y"},{"slider","pos_z"},{"slider","ang_p"},{"slider","ang_y"},{"slider","ang_r"}},
- interface={{"interface_type"},{"bool","pause_tools"},{"hud_mode"},{"bool","hide_camera_model"},{"bool","overlay"},{"bool","ratio"},--[[ {"bool","monolithic"}, ]] {"lens"},{"bool","sharpness"},{"slider","sharpen_strength"},{"slider","sharpen_distance"},{"bool","death_noise"},{"eye_effects"},{"slider","brightness"},{"slider","contrast"},{"slider","saturation"}},
+ interface={{"interface_type"},{"bool","pause_tools"},{"hud_mode"},{"bool","hide_camera_model"},{"bool","overlay"},{"bool","ratio"},--[[ {"bool","monolithic"}, ]] {"lens"},{"bool","sharpness"},{"slider","sharpen_strength"},{"slider","sharpen_distance"},{"bool","death_noise"},{"eye_effects"},{"gopro_effects"},{"slider","brightness"},{"slider","contrast"},{"slider","saturation"}},
  aimtab={{"bool","aim"},{"bool","aim_2d"},{"standard_crosshair"},{"slider","aim_scale"},{"slider","aim_style"},{"slider","aim_alpha"},{"slider","aim_r"},{"slider","aim_g"},{"slider","aim_b"}}
 }
 local function addButton(panel, label, fn)
@@ -86,6 +86,10 @@ local function build(panel, tab, refresh)
    addSlider(panel, "eye_blur_strength")
    addSlider(panel, "eye_clear_area")
    addSlider(panel, "vignette")
+  elseif kind == "gopro_effects" and selected.id == "gopro" then
+   addSlider(panel, "gopro_jello")
+   addSlider(panel, "gopro_chroma")
+   addSlider(panel, "gopro_grain")
   elseif kind == "attachment" then
    local label=ui.Label(panel,ActionCamX.T("attachment"),"ACX.Body") label:Dock(TOP)
    local combo=ui.ComboBox(panel) combo:Dock(TOP) combo:SetTall(28) combo:DockMargin(0,4,0,8) combo:SetValue(S.attachment:GetString())
