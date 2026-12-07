@@ -95,24 +95,16 @@ local function buildMesh(x, w, h, uScale, vScale, distortion, zoom)
  frameMesh:BuildFromTriangles(triangles)
 end
 
-function lens.Draw(interfaceId, x, w, h, textureReady)
+function lens.Draw(interfaceId, x, w, h)
  local distortion, zoom = lensSettings(interfaceId)
- if distortion == 0 and zoom == 1 and not textureReady then return end
+ if distortion == 0 and zoom == 1 then return end
 
- if not textureReady then render.UpdateScreenEffectTexture() end
+ render.UpdateScreenEffectTexture()
  local texture = render.GetScreenEffectTexture()
  local uScale, vScale = 1 / texture:Width(), 1 / texture:Height()
  if boundTexture ~= texture then
   frameMaterial:SetTexture("$basetexture", texture)
   boundTexture = texture
- end
- -- The interface was already burned into the frame, so an undisorted lens
- -- only has to put that frame back without rebuilding the warp mesh.
- if distortion == 0 and zoom == 1 then
-  render.SetMaterial(frameMaterial)
-  surface.SetDrawColor(255,255,255,255)
-  surface.DrawTexturedRect(x,0,w,h)
-  return
  end
  if not previous or previous.x ~= x or previous.w ~= w or previous.h ~= h
     or previous.uScale ~= uScale or previous.vScale ~= vScale

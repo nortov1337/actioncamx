@@ -203,14 +203,19 @@ local function eyeEffects(x,w,h)
   surface.DrawTexturedRectRotated(x+w-w*0.125,h/2,w*0.25,h,180)
  end
 end
-local function effects(x,w,textureReady)
- local interfaceId = ActionCamX.GetInterface().id
+local function effects(x,w)
+ local interface = ActionCamX.GetInterface()
+ local interfaceId = interface.id
  local goPro = interfaceId == "gopro"
  if goPro then
   local strength = S.gopro_chroma:GetFloat()
   if strength > 0 then chromaticAberration(x,w,ScrH(),strength) end
  end
- ActionCamX.Lens.Draw(interfaceId, x, w, ScrH(), textureReady)
+ ActionCamX.Lens.Draw(interfaceId, x, w, ScrH())
+ -- The camera interface is drawn after the lens so the text stays upright.
+ -- It still runs inside the camera pass, so sharpening, colour grading and
+ -- death noise apply to it, and the game HUD setting cannot hide it.
+ if S.overlay:GetBool() and interface.overlay then interface.draw(x,w,ScrH()) end
  if goPro then rollingShutter(x,w,ScrH(),S.gopro_jello:GetFloat()) end
  if S.sharpness:GetBool() then DrawSharpen(S.sharpen_strength:GetFloat(),S.sharpen_distance:GetFloat()) end
  if S.death_noise:GetBool() and not LocalPlayer():Alive() then DrawMaterialOverlay("effects/tvscreen_noise002a",0) end
@@ -225,21 +230,7 @@ hook.Remove("RenderScene", "ActionCamX.LensCapture")
 hook.Add("RenderScreenspaceEffects", "ActionCamX.Effects", function()
  if not ActionCamX.Active() then return end
  local x,w = bounds()
- local interface = ActionCamX.GetInterface()
- -- Burn the camera interface into the frame before the lens pass, so the text
- -- bends with the lens and picks up the image effects. It also stays outside
- -- the game HUD pipeline, so hiding the HUD never removes it.
- local textureReady = false
- if S.overlay:GetBool() and interface.overlay then
-  render.UpdateScreenEffectTexture()
-  render.PushRenderTarget(render.GetScreenEffectTexture())
-  cam.Start2D()
-  interface.draw(x,w,ScrH())
-  cam.End2D()
-  render.PopRenderTarget()
-  textureReady = true
- end
- cam.Start2D() effects(x,w,textureReady) cam.End2D()
+ cam.Start2D() effects(x,w) cam.End2D()
 end)
 -- Remove hooks left by earlier versions during hot reload.
 hook.Remove("PostRender", "ActionCamX.Monolithic")

@@ -41,7 +41,7 @@ ActionCamX.Interfaces = {
   draw.SimpleText(formatText(defaultText[1]),"ACX.Overlay",x+15,15,color_white)
   draw.SimpleText(formatText(defaultText[2]),"ACX.Overlay",x+w-15,15,hp <= 0.25 and Color(255,35,35) or color_white,TEXT_ALIGN_RIGHT)
  end},
- {id="axon_body", label="interface_axon", defaultHeight=-5, overlay=true, defaults={ratio="1",sharpness="1",death_noise="1"}, textFields=axonText, draw=function(x,w,h)
+ {id="axon_body", label="interface_axon", defaultHeight=-5, overlay=true, defaults={ratio="1",sharpness="1",death_noise="1",aim="0"}, textFields=axonText, draw=function(x,w,h)
   local right=x+w-18
   axonIcon(right-26,17)
   draw.SimpleTextOutlined(formatText(axonText[1]),"ACX.Axon",right-32,13,color_white,TEXT_ALIGN_RIGHT,TEXT_ALIGN_TOP,1,color_black)
