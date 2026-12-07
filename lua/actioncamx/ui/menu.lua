@@ -10,8 +10,8 @@ local sliderDecimals = {
 local pages = {
  camera={{"bool","enabled"},{"bool","detached_camera"},{"slider","fov"},{"attachment"},{"slider","znear"},{"bool","smoothing"},{"slider","smooth_amount"},{"bool","draw_body"}},
  position={{"slider","pos_x"},{"slider","pos_y"},{"slider","pos_z"},{"slider","ang_p"},{"slider","ang_y"},{"slider","ang_r"}},
- interface={{"interface_type"},{"bool","pause_tools"},{"bool","hud"},{"bool","standard_crosshair"},{"bool","hide_camera_model"},{"disable_hud"},{"bool","overlay"},{"bool","ratio"},--[[ {"bool","monolithic"}, ]] {"lens"},{"bool","lens_enhance"},{"lens_render_scale"},{"bool","sharpness"},{"slider","sharpen_strength"},{"slider","sharpen_distance"},{"bool","death_noise"},{"eye_effects"},{"slider","brightness"},{"slider","contrast"},{"slider","saturation"}},
- aimtab={{"bool","aim"},{"bool","aim_2d"},{"slider","aim_scale"},{"slider","aim_style"},{"slider","aim_alpha"},{"slider","aim_r"},{"slider","aim_g"},{"slider","aim_b"}}
+ interface={{"interface_type"},{"bool","pause_tools"},{"bool","hud"},{"bool","hide_camera_model"},{"disable_hud"},{"bool","overlay"},{"bool","ratio"},--[[ {"bool","monolithic"}, ]] {"lens"},{"bool","lens_enhance"},{"lens_render_scale"},{"bool","sharpness"},{"slider","sharpen_strength"},{"slider","sharpen_distance"},{"bool","death_noise"},{"eye_effects"},{"slider","brightness"},{"slider","contrast"},{"slider","saturation"}},
+ aimtab={{"bool","aim"},{"bool","aim_2d"},{"standard_crosshair"},{"slider","aim_scale"},{"slider","aim_style"},{"slider","aim_alpha"},{"slider","aim_r"},{"slider","aim_g"},{"slider","aim_b"}}
 }
 local function addButton(panel, label, fn)
  local b=ui.Button(panel,ActionCamX.T(label)) b:Dock(TOP) b:DockMargin(0,0,0,6) b.DoClick=fn return b
@@ -77,6 +77,8 @@ local function build(panel, tab, refresh)
    if selected.textFields and #selected.textFields > 0 then local help=ui.Label(panel,ActionCamX.T("text_help"),"ACX.Small",colors.muted) help:SetWrap(true) help:SetTall(38) help:Dock(TOP) help:DockMargin(0,0,0,8) end
   elseif kind == "bool" then
    addToggle(panel, key)
+  elseif kind == "standard_crosshair" then
+   if S.aim_2d:GetBool() then addToggle(panel, "standard_crosshair") end
   elseif kind == "disable_hud" then
    local cv=GetConVar("cl_drawhud")
    local b=ui.Toggle(panel,ActionCamX.T("disable_hud"),not cv:GetBool(),function() return not cv:GetBool() end) b:Dock(TOP)
@@ -170,6 +172,10 @@ end,"ActionCamX.MenuLanguage")
 cvars.AddChangeCallback(S.interface_type:GetName(),function()
  timer.Simple(0,function() if IsValid(menu) and refreshMenu and currentTab == "interface" then refreshMenu() end end)
 end,"ActionCamX.MenuInterfaceType")
+
+cvars.AddChangeCallback(S.aim_2d:GetName(),function()
+ timer.Simple(0,function() if IsValid(menu) and refreshMenu and currentTab == "aimtab" then refreshMenu() end end)
+end,"ActionCamX.MenuAim2D")
 
 cvars.AddChangeCallback(S.enabled:GetName(),function(_,oldValue,newValue)
  if tonumber(oldValue) == 0 and tonumber(newValue) ~= 0 then

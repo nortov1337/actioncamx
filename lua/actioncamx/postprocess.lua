@@ -83,7 +83,7 @@ hook.Add("HUDPaint", "ActionCamX.Display", function()
  if S.overlay:GetBool() then
   interface.draw(x,w,ScrH())
  end
- if S.aim:GetBool() and S.aim_2d:GetBool() then
+ if S.aim:GetBool() and S.aim_2d:GetBool() and not S.standard_crosshair:GetBool() then
   local pos=traceAim().HitPos:ToScreen()
   if pos.visible then
    local px, py = ActionCamX.Lens.ProjectPoint(interface.id, pos.x, pos.y, x, w, ScrH())
