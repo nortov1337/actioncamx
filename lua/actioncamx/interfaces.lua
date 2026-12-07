@@ -50,7 +50,8 @@ ActionCamX.Interfaces = {
   death_noise=D.death_noise[1], eye_blur=D.eye_blur[1]
  }, draw=function() end},
  {id="gopro", label="interface_gopro", defaultHeight=1, defaults={
-  ratio="1", sharpness=D.sharpness[1], death_noise=D.death_noise[1]
+  ratio="1", sharpness=D.sharpness[1], death_noise=D.death_noise[1],
+  aim="0", standard_crosshair="0"
  }, draw=function() end}
 }
 

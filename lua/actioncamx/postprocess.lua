@@ -1,6 +1,5 @@
 local S = ActionCamX.Settings
 local sights = {Material("action_cam_crosshairs/crosshair1.png"), Material("action_cam_crosshairs/crosshair2.png")}
-local function hidesCrosshair() return ActionCamX.GetInterface().id == "gopro" end
 local blur = Material("pp/blurscreen")
 local gradientLeft = Material("gui/gradient")
 local function bounds()
@@ -75,7 +74,7 @@ local function standardCrosshair(x,y)
  end
 end
 hook.Add("PostDrawTranslucentRenderables", "ActionCamX.Aim", function(depth, sky)
- if depth or sky or not ActionCamX.Active() or hidesCrosshair() or not S.aim:GetBool() or S.aim_2d:GetBool() then return end
+ if depth or sky or not ActionCamX.Active() or not S.aim:GetBool() or S.aim_2d:GetBool() then return end
  local tr=traceAim() if not tr.Hit then return end
  cam.Start3D2D(tr.HitPos+tr.HitNormal*0.1, tr.HitNormal:Angle()+Angle(90,0,0), 0.1) aim(0,0,1) cam.End3D2D()
 end)
@@ -140,7 +139,7 @@ hook.Add("HUDPaint", "ActionCamX.Display", function()
  if S.overlay:GetBool() then
   interface.draw(x,w,ScrH())
  end
- if not hidesCrosshair() and S.aim:GetBool() and S.aim_2d:GetBool() then
+ if S.aim:GetBool() and S.aim_2d:GetBool() then
   local pos=traceAim().HitPos:ToScreen()
   local px, py
   if pos.visible then px, py = ActionCamX.Lens.ProjectPoint(interface.id, pos.x, pos.y, x, w, ScrH()) end
@@ -153,7 +152,7 @@ hook.Add("HUDShouldDraw", "ActionCamX.HUD", function(name)
  if not ActionCamX.Active() then return end
  if name == "CHudCrosshair" then
   -- The game crosshair belongs to the HUD; the replacement follows the aim point.
-  if hidesCrosshair() or not S.hud:GetBool() then return false end
+  if not S.hud:GetBool() then return false end
   if S.aim:GetBool() and S.aim_2d:GetBool() and S.standard_crosshair:GetBool() then return false end
   return S.standard_crosshair:GetBool()
  end

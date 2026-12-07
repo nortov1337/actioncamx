@@ -19,7 +19,7 @@ Every interface, including Axon Body, has **Lens distortion** and **Lens zoom** 
 
 **Enhance frame with lens distortion** is on by default. With distortion applied, the game renders a larger 3D frame before bending it. The **Enhanced render scale** defaults to ×2 across all interfaces, with ×1.5 and ×1.25 available. The addon uses the regular screen frame when enhancement is off or the larger frame is unavailable.
 
-Choose **Interface → Interface type → GoPro** for a wide-angle viewfinder. The frame stays clean: only the lens distortion and zoom are applied, with no corner marks or other on-screen graphics. The aim point, 2D marker, and game crosshair are hidden while GoPro is selected. The **Camera overlay** switch does not add anything to this interface.
+Choose **Interface → Interface type → GoPro** for a wide-angle viewfinder. The frame stays clean: only the lens distortion and zoom are applied, with no corner marks or other on-screen graphics. Selecting GoPro turns off **Enable aim point** and the standard crosshair; both can be turned back on in the Aim point tab. The **Camera overlay** switch does not add anything to this interface.
 
 Selecting an interface type in the menu applies its recommended display settings. Axon Body, Eyes, and GoPro default to Original resolution (the full screen aspect ratio). When disabled, the image is framed at 4:3. Loading a preset restores its own settings without reapplying type defaults.
 
