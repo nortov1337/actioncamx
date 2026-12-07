@@ -77,20 +77,13 @@ local function buildMesh(x, w, h, uScale, vScale, distortion, zoom)
  frameMesh:BuildFromTriangles(triangles)
 end
 
-function lens.Draw(interfaceId, x, w, h, captured)
+function lens.Draw(interfaceId, x, w, h)
  local distortion, zoom = lensSettings(interfaceId)
  if distortion == 0 and zoom == 1 then return end
 
- local texture, sourceScaleX, sourceScaleY
- if captured then
-  texture = captured.texture
-  sourceScaleX, sourceScaleY = captured.width / captured.screenW, captured.height / captured.screenH
- else
-  render.UpdateScreenEffectTexture()
-  texture = render.GetScreenEffectTexture()
-  sourceScaleX, sourceScaleY = 1, 1
- end
- local uScale, vScale = sourceScaleX / texture:Width(), sourceScaleY / texture:Height()
+ render.UpdateScreenEffectTexture()
+ local texture = render.GetScreenEffectTexture()
+ local uScale, vScale = 1 / texture:Width(), 1 / texture:Height()
  if boundTexture ~= texture then
   frameMaterial:SetTexture("$basetexture", texture)
   boundTexture = texture

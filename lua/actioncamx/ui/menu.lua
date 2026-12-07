@@ -10,7 +10,7 @@ local sliderDecimals = {
 local pages = {
  camera={{"bool","enabled"},{"bool","detached_camera"},{"slider","fov"},{"attachment"},{"slider","znear"},{"bool","smoothing"},{"slider","smooth_amount"},{"bool","draw_body"}},
  position={{"slider","pos_x"},{"slider","pos_y"},{"slider","pos_z"},{"slider","ang_p"},{"slider","ang_y"},{"slider","ang_r"}},
- interface={{"interface_type"},{"bool","pause_tools"},{"hud_mode"},{"bool","hide_camera_model"},{"bool","overlay"},{"bool","ratio"},--[[ {"bool","monolithic"}, ]] {"lens"},{"bool","lens_enhance"},{"lens_render_scale"},{"bool","sharpness"},{"slider","sharpen_strength"},{"slider","sharpen_distance"},{"bool","death_noise"},{"eye_effects"},{"slider","brightness"},{"slider","contrast"},{"slider","saturation"}},
+ interface={{"interface_type"},{"bool","pause_tools"},{"hud_mode"},{"bool","hide_camera_model"},{"bool","overlay"},{"bool","ratio"},--[[ {"bool","monolithic"}, ]] {"lens"},{"bool","sharpness"},{"slider","sharpen_strength"},{"slider","sharpen_distance"},{"bool","death_noise"},{"eye_effects"},{"slider","brightness"},{"slider","contrast"},{"slider","saturation"}},
  aimtab={{"bool","aim"},{"bool","aim_2d"},{"standard_crosshair"},{"slider","aim_scale"},{"slider","aim_style"},{"slider","aim_alpha"},{"slider","aim_r"},{"slider","aim_g"},{"slider","aim_b"}}
 }
 local function addButton(panel, label, fn)
@@ -33,28 +33,6 @@ local function addSlider(panel, key, label)
  local decimals = sliderDecimals[key] or ((prefix == "pos_" or prefix == "ang_") and 2 or 0)
  dockSlider(ui.Slider(panel, ActionCamX.T(label or key), def[2], def[3], decimals,
   function() return cv:GetFloat() end, function(value) cv:SetFloat(value) end))
-end
-local function addLensScale(panel)
- local label = ui.Label(panel, ActionCamX.T("lens_render_scale"), "ACX.Body")
- label:Dock(TOP)
- local combo = ui.ComboBox(panel)
- combo:Dock(TOP)
- combo:SetTall(28)
- combo:DockMargin(0, 4, 0, 8)
- combo:SetSortItems(false)
- for _, scale in ipairs({1.25, 1.5, 2}) do
-  combo:AddChoice(string.format("×%g", scale), scale)
- end
- combo.OnSelect = function(_, _, _, scale) S.lens_render_scale:SetFloat(scale) end
- local lastScale
- local function update(self)
-  local scale = S.lens_render_scale:GetFloat()
-  if lastScale == scale then return end
-  lastScale = scale
-  self:SetValue(string.format("×%g", scale))
- end
- combo.Think = update
- update(combo)
 end
 local function build(panel, tab, refresh)
  panel:Clear()
@@ -103,8 +81,6 @@ local function build(panel, tab, refresh)
     function() return lens.GetDistortion(selected.id) end,
     function(value) lens.SetDistortion(selected.id, value) end))
    addSlider(panel, lens.ZoomKey(selected.id), "lens_zoom")
-  elseif kind == "lens_render_scale" then
-   addLensScale(panel)
   elseif kind == "eye_effects" and selected.id ~= "gopro" then
    addToggle(panel, "eye_blur")
    addSlider(panel, "eye_blur_strength")

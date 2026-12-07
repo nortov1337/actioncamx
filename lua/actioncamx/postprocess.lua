@@ -105,8 +105,7 @@ local function eyeEffects(x,w,h)
 end
 local function effects(x,w)
  local interfaceId = ActionCamX.GetInterface().id
- local capture = ActionCamX.LensCapture.GetFrame(ScrW(), ScrH())
- ActionCamX.Lens.Draw(interfaceId, x, w, ScrH(), capture)
+ ActionCamX.Lens.Draw(interfaceId, x, w, ScrH())
  if S.sharpness:GetBool() then DrawSharpen(S.sharpen_strength:GetFloat(),S.sharpen_distance:GetFloat()) end
  if S.death_noise:GetBool() and not LocalPlayer():Alive() then DrawMaterialOverlay("effects/tvscreen_noise002a",0) end
  if S.brightness:GetFloat() ~= 0 or S.contrast:GetFloat() ~= 1 or S.saturation:GetFloat() ~= 1 then
@@ -115,8 +114,9 @@ local function effects(x,w)
  if interfaceId == "eyes" then eyeEffects(x,w,ScrH()) end
 end
 hook.Remove("RenderScene", "ActionCamX.LowQuality")
+hook.Remove("RenderScene", "ActionCamX.LensCapture")
 hook.Add("RenderScreenspaceEffects", "ActionCamX.Effects", function()
- if ActionCamX.LensCapture.IsRendering() or not ActionCamX.Active() then return end
+ if not ActionCamX.Active() then return end
  local x,w = bounds()
  cam.Start2D() effects(x,w) cam.End2D()
 end)

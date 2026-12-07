@@ -7,7 +7,7 @@ local defs = {
  interface_text_axon_date={"{date} {time} {timezone}"}, interface_text_axon_device={"AXON BODY 3  X00000000"},
  interface_type={"eyes"}, hud={"0",0,2}, standard_crosshair={"1",0,1}, hide_camera_model={"1",0,1},
  overlay={"1",0,1}, ratio={"1",0,1}, fisheye={"0",0,1}, sharpness={"0",0,1},
- death_noise={"0",0,1}, monolithic={"0",0,1}, lens_enhance={"1",0,1}, lens_render_scale={"2",1.25,2},
+ death_noise={"0",0,1}, monolithic={"0",0,1},
  fisheye_amount={"0.065",0,0.2}, sharpen_strength={"0.5",0,2}, sharpen_distance={"3",0,10},
  lens_zoom={"1",1,1.5}, axon_distortion={"0.5",0,1}, gopro_distortion={"0.55",0,1}, gopro_zoom={"1",1,1.5},
  eye_blur={"1",0,1}, eye_blur_strength={"2",0,8}, eye_clear_area={"0.7",0.4,0.95}, vignette={"0.15",0,1},
