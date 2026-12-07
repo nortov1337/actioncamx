@@ -57,7 +57,8 @@ hook.Add("RenderScene", "ActionCamX.LensCapture", function(origin, angles, fov)
  local view = {
   origin=origin, angles=angles, fov=setup.fov or fov,
   znear=setup.znear, zfar=setup.zfar, aspect=setup.aspect or screenW / screenH,
-  x=0, y=0, w=width, h=height, drawviewer=drawViewer, drawviewmodel=not drawViewer,
+  x=0, y=0, w=width, h=height, drawviewer=drawViewer,
+  drawviewmodel=not drawViewer and not IsValid(ActionCamX.HiddenCameraWeapon),
   drawhud=false, dopostprocess=false
  }
 

@@ -3,6 +3,7 @@ local drawHUD = GetConVar("cl_drawhud")
 local smoothed
 local previousEntity, previousAttachment, previousDetached
 local weaponHudReady
+local hiddenViewModel
 local headHidden, headBones
 local hiddenHeadScale, visibleHeadScale = Vector(0.001, 0.001, 0.001), Vector(1, 1, 1)
 
@@ -188,8 +189,24 @@ hook.Add("PreRender", "ActionCamX.HideCameraWorldModel", function()
  end
 end)
 
+hook.Add("PreRender", "ActionCamX.HideCameraHands", function()
+ local ply = LocalPlayer()
+ if not IsValid(ply) then return end
+ if getHiddenCameraWeapon() then
+  ply:DrawViewModel(false)
+  hiddenViewModel = ply
+ elseif IsValid(hiddenViewModel) then
+  hiddenViewModel:DrawViewModel(true)
+  hiddenViewModel = nil
+ end
+end)
+
 hook.Add("PreDrawViewModel", "ActionCamX.HideCameraViewModel", function(_, ply, weapon)
  if ply == LocalPlayer() and IsValid(weapon) and weapon == getHiddenCameraWeapon() then return true end
+end)
+
+hook.Add("PreDrawPlayerHands", "ActionCamX.HideCameraHands", function()
+ if getHiddenCameraWeapon() then return true end
 end)
 
 hook.Add("CreateMove", "ActionCamX.CameraToolInput", function(cmd)
