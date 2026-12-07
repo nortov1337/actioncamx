@@ -151,7 +151,8 @@ end)
 -- Engine elements that only show gameplay information. CHudWeapon is absent on
 -- purpose: that element dispatches WEAPON:DrawHUD, where weapon bases draw their
 -- own HUD and create panels such as ARC9's customization menu. Blocking it
--- leaves those menus (and their state) half-initialized.
+-- leaves those menus (and their state) half-initialized. CHudWeaponSelection is
+-- absent for the same reason: it also processes slot key input.
 local gameplayHud = {
  CHudHealth=true, CHudBattery=true, CHudAmmo=true, CHudSecondaryAmmo=true,
  CHudSuitPower=true, CHudDamageIndicator=true, CHudPoisonDamageIndicator=true,
@@ -160,12 +161,16 @@ local gameplayHud = {
  CHudSquadStatus=true, CHudTrain=true, CHUDQuickInfo=true
 }
 -- hud is 0 for the usual HUD, 1 for the full HUD, and 2 for a completely hidden HUD.
+-- The hook only touches the HUD while the camera is active, so turning it off
+-- always restores the normal game HUD.
 hook.Add("HUDShouldDraw", "ActionCamX.HUD", function(name)
- -- Weapon HUDs also own their menus and state, so the dispatcher always runs.
- if name == "CHudWeapon" then return end
+ if not ActionCamX.Active() then return end
+ -- CHudWeapon dispatches WEAPON:DrawHUD, where weapon bases build their HUD and
+ -- menus. CHudWeaponSelection also handles the slot key input, so hiding it
+ -- would leave the player unable to switch weapons.
+ if name == "CHudWeapon" or name == "CHudWeaponSelection" then return end
  local mode = S.hud:GetInt()
  if mode == 2 then return false end
- if not ActionCamX.Active() then return end
  if name == "CHudCrosshair" then
   if mode == 0 then return false end
   -- The game crosshair belongs to the HUD; the replacement follows the aim point.
