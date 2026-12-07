@@ -269,9 +269,9 @@ local gameplayHud = {
  CHudHintDisplay=true, CHudMessage=true, CHudGeiger=true,
  CHudSquadStatus=true, CHudTrain=true, CHUDQuickInfo=true
 }
--- hud is 0 for the usual HUD, 1 for the full HUD, and 2 for a completely hidden HUD.
--- The hook only touches the HUD while the camera is active, so turning it off
--- always restores the normal game HUD.
+-- hud is 0 for the HUD without gameplay elements, 1 for the full HUD, and 2 for
+-- a completely hidden HUD. The hook only touches the HUD while the camera is
+-- active, so turning it off always restores the normal game HUD.
 hook.Add("HUDShouldDraw", "ActionCamX.HUD", function(name)
  if not ActionCamX.Active() then return end
  -- CHudWeapon dispatches WEAPON:DrawHUD, where weapon bases build their HUD and
@@ -287,5 +287,23 @@ hook.Add("HUDShouldDraw", "ActionCamX.HUD", function(name)
   return S.standard_crosshair:GetBool()
  end
  if mode == 0 and gameplayHud[name] then return false end
+end)
+local drawHUD = GetConVar("cl_drawhud")
+local restoreDrawHUD
+-- Mode 2 mimics cl_drawhud 0: the engine gate hides every element, including
+-- CHudWeaponSelection, which HUDShouldDraw cannot hide without also disabling the
+-- slot keys. The value is restored after the HUD pass and as soon as the camera
+-- stops hiding the HUD, so the setting never outlives the camera.
+hook.Add("Think", "ActionCamX.FullHUD", function()
+ if S.hud:GetInt() == 2 and ActionCamX.Active() then
+  if restoreDrawHUD == nil then restoreDrawHUD = drawHUD:GetBool() end
+  if drawHUD:GetBool() then RunConsoleCommand("cl_drawhud", "0") end
+ elseif restoreDrawHUD ~= nil then
+  if restoreDrawHUD then RunConsoleCommand("cl_drawhud", "1") end
+  restoreDrawHUD = nil
+ end
+end)
+hook.Add("DrawOverlay", "ActionCamX.FullHUD", function()
+ if restoreDrawHUD and not drawHUD:GetBool() then RunConsoleCommand("cl_drawhud", "1") end
 end)
 list.Set("PostProcess", "Action Cam X", {icon="actioncamx/postprocess.png",convar="actioncamx",category="#shaders_pp",cpanel=function(panel) panel:Button(ActionCamX.T("open"),"actioncamx_menu") end})

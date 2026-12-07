@@ -142,7 +142,9 @@ function ActionCamX.Active()
  if not S.enabled:GetBool() or not IsValid(ply) then smoothed = nil return false end
  local weapon = ply:GetActiveWeapon()
  -- Let the engine initialize the weapon's HUD and crosshair in a normal frame.
- if not weaponHudReady and IsValid(weapon) and ply:Alive() and GetViewEntity() == ply and drawHUD:GetBool() then
+ -- The fully hidden HUD forces cl_drawhud off, so there is no HUD frame to wait
+ -- for then; waiting would keep the camera disabled while the HUD hides.
+ if S.hud:GetInt() ~= 2 and not weaponHudReady and IsValid(weapon) and ply:Alive() and GetViewEntity() == ply and drawHUD:GetBool() then
   return false
  end
  if S.pause_tools:GetBool() and IsValid(weapon) and (weapon:GetClass() == "weapon_physgun" or weapon:GetClass() == "gmod_tool") then smoothed = nil return false end
