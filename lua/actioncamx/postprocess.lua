@@ -17,6 +17,62 @@ local function traceAim()
  local ply = LocalPlayer() local start = ply:GetShootPos()
  return util.TraceLine({start=start,endpos=start+ply:GetAimVector()*1000,filter=ply})
 end
+-- Mirrors the game's crosshair preview so the replacement matches the player's settings.
+local crosshairDot = Material("gui/crosshair.png")
+local crosshairAdditive = Material("vgui/white_additive")
+local function crosshairColor()
+ return Color(GetConVarNumber("cl_crosshaircolor_r"),GetConVarNumber("cl_crosshaircolor_g"),GetConVarNumber("cl_crosshaircolor_b"),GetConVarNumber("cl_crosshairalpha"))
+end
+local function crosshairRect(color,x0,y0,x1,y1,additive)
+ if GetConVarNumber("cl_crosshair_drawoutline") ~= 0 then
+  local thickness=GetConVarNumber("cl_crosshair_outlinethickness")
+  surface.SetDrawColor(0,0,0,color.a)
+  surface.DrawRect(x0-thickness,y0-thickness,(x1+thickness)-x0+thickness,(y1+thickness)-y0+thickness)
+ end
+ surface.SetDrawColor(color.r,color.g,color.b,color.a)
+ if additive then surface.DrawTexturedRect(x0,y0,x1-x0,y1-y0) else surface.DrawRect(x0,y0,x1-x0,y1-y0) end
+end
+local function standardCrosshair(x,y)
+ local style=GetConVarNumber("cl_crosshairstyle")
+ if style == 1 then
+  local color=crosshairColor()
+  surface.SetDrawColor(color.r,color.g,color.b,color.a)
+  surface.SetMaterial(crosshairDot)
+  surface.DrawTexturedRect(x-32,y-32,64,64)
+ elseif style == 0 then
+  surface.SetFont("Crosshairs")
+  surface.SetTextColor(255,208,64,255)
+  local width,height=surface.GetTextSize("Q")
+  surface.SetTextPos(x-width/2,y-height/2)
+  surface.DrawText("Q")
+ else
+  local color=crosshairColor()
+  local additive=GetConVarNumber("cl_crosshairusealpha") == 0
+  if additive then surface.SetMaterial(crosshairAdditive) color.a=200 end
+  local barSize=math.Round(ScreenScaleH(GetConVarNumber("cl_crosshairsize")))
+  local barThickness=math.max(1,math.Round(ScreenScaleH(GetConVarNumber("cl_crosshairthickness"))))
+  local innerDistance=GetConVarNumber("cl_crosshairgap")
+  local innerLeft=x-innerDistance-barThickness/2
+  local innerRight=innerLeft+2*innerDistance+barThickness
+  local y0=y-barThickness/2
+  local y1=y0+barThickness
+  crosshairRect(color,innerLeft-barSize,y0,innerLeft,y1,additive)
+  crosshairRect(color,innerRight,y0,innerRight+barSize,y1,additive)
+  local innerTop=y-innerDistance-barThickness/2
+  local innerBottom=innerTop+2*innerDistance+barThickness
+  local x0=x-barThickness/2
+  local x1=x0+barThickness
+  if GetConVarNumber("cl_crosshair_t") == 0 then crosshairRect(color,x0,innerTop-barSize,x1,innerTop,additive) end
+  crosshairRect(color,x0,innerBottom,x1,innerBottom+barSize,additive)
+  if GetConVarNumber("cl_crosshairdot") ~= 0 then
+   x0=x-barThickness/2
+   x1=x0+barThickness
+   y0=y-barThickness/2
+   y1=y0+barThickness
+   crosshairRect(color,x0,y0,x1,y1,additive)
+  end
+ end
+end
 hook.Add("PostDrawTranslucentRenderables", "ActionCamX.Aim", function(depth, sky)
  if depth or sky or not ActionCamX.Active() or not S.aim:GetBool() or S.aim_2d:GetBool() then return end
  local tr=traceAim() if not tr.Hit then return end
@@ -83,17 +139,20 @@ hook.Add("HUDPaint", "ActionCamX.Display", function()
  if S.overlay:GetBool() then
   interface.draw(x,w,ScrH())
  end
- if S.aim:GetBool() and S.aim_2d:GetBool() and not S.standard_crosshair:GetBool() then
+ if S.aim:GetBool() and S.aim_2d:GetBool() then
   local pos=traceAim().HitPos:ToScreen()
-  if pos.visible then
-   local px, py = ActionCamX.Lens.ProjectPoint(interface.id, pos.x, pos.y, x, w, ScrH())
-   if px then aim(px, py, S.aim_scale:GetFloat()) end
-  end
+  local px, py
+  if pos.visible then px, py = ActionCamX.Lens.ProjectPoint(interface.id, pos.x, pos.y, x, w, ScrH()) end
+  if S.standard_crosshair:GetBool() then
+   standardCrosshair(px or x+w/2, py or ScrH()/2)
+  elseif px then aim(px, py, S.aim_scale:GetFloat()) end
  end
 end)
 hook.Add("HUDShouldDraw", "ActionCamX.HUD", function(name)
  if not ActionCamX.Active() then return end
  if name == "CHudCrosshair" then
+  -- The 2D aim point draws the crosshair itself so it can follow the projected hit.
+  if S.aim:GetBool() and S.aim_2d:GetBool() and S.standard_crosshair:GetBool() then return false end
   return S.standard_crosshair:GetBool()
  end
  if not S.hud:GetBool() and name ~= "CHudGMod" and name ~= "CHudWeaponSelection" and name ~= "CHudChat" then return false end

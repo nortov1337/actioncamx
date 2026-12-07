@@ -9,7 +9,7 @@ If [Homicbox Half-Life 2 Weapon Pack](https://steamcommunity.com/sharedfiles/fil
 
 The Axon delta logo in the Axon Body overlay is derived from [Axon Enterprise’s logo on Wikimedia Commons](https://commons.wikimedia.org/wiki/File:AXON_Company_logo.svg); Axon is a trademark of Axon Enterprise, Inc.
 
-The Interface tab controls the game HUD. The game HUD starts hidden. The **Standard crosshair instead of 2D point** toggle is in the Aim point tab and appears when **2D aim point** is enabled; with it on, the standard crosshair is shown in place of the 2D marker, and with it off, the 2D marker is drawn instead. It is enabled by default. **Hide camera model** starts enabled and hides the local player's held Camera tool while Action Cam X is active. In this mode, mouse look and the addon's field of view take precedence over the tool's secondary zoom and roll controls. **Disable HUD completely** directly changes `cl_drawhud` and stays in sync with it.
+The Interface tab controls the game HUD. The game HUD starts hidden. The **Standard crosshair instead of 2D point** toggle is in the Aim point tab and appears when **2D aim point** is enabled; with it on, the standard crosshair is drawn at the projected aim point in place of the 2D marker, and with it off, the 2D marker is drawn instead. It is enabled by default. **Hide camera model** starts enabled and hides the local player's held Camera tool while Action Cam X is active. In this mode, mouse look and the addon's field of view take precedence over the tool's secondary zoom and roll controls. **Disable HUD completely** directly changes `cl_drawhud` and stays in sync with it.
 
 ## Interface types
 
