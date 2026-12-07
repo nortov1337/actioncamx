@@ -1,8 +1,12 @@
 local S = ActionCamX.Settings
 local drawHUD = GetConVar("cl_drawhud")
-local smoothed
+local smoothed, smoothedPos
 local previousEntity, previousAttachment, previousDetached
 local weaponHudReady
+
+local function resetSmoothing()
+ smoothed, smoothedPos = nil, nil
+end
 
 local function getAttachment(entity, name)
  local id = entity:LookupAttachment(name)
@@ -67,13 +71,13 @@ end
 
 function ActionCamX.Active()
  local ply = LocalPlayer()
- if not S.enabled:GetBool() or not IsValid(ply) then smoothed = nil return false end
+ if not S.enabled:GetBool() or not IsValid(ply) then resetSmoothing() return false end
  local weapon = ply:GetActiveWeapon()
  -- Let the engine initialize the weapon's HUD and crosshair in a normal frame.
  if not weaponHudReady and IsValid(weapon) and ply:Alive() and GetViewEntity() == ply and drawHUD:GetBool() then
   return false
  end
- if S.pause_tools:GetBool() and IsValid(weapon) and (weapon:GetClass() == "weapon_physgun" or weapon:GetClass() == "gmod_tool") then smoothed = nil return false end
+ if S.pause_tools:GetBool() and IsValid(weapon) and (weapon:GetClass() == "weapon_physgun" or weapon:GetClass() == "gmod_tool") then resetSmoothing() return false end
  return true
 end
 
@@ -96,13 +100,13 @@ end
 hook.Add("CalcView", "ActionCamX.Camera", function(ply, origin, angles)
  if not ActionCamX.Active() then return end
  local rag = ply:GetRagdollEntity()
- if GetViewEntity() ~= ply and GetViewEntity() ~= rag then smoothed = nil return end
+ if GetViewEntity() ~= ply and GetViewEntity() ~= rag then resetSmoothing() return end
  local entity = IsValid(rag) and rag or ply
  local name = S.attachment:GetString()
  local detached = S.detached_camera:GetBool() and entity == ply and ply:Alive() and name == "forward"
  local att = not detached and getAttachment(entity, name)
- if not detached and not att then smoothed = nil return end
- if entity ~= previousEntity or name ~= previousAttachment or detached ~= previousDetached then smoothed = nil end
+ if not detached and not att then resetSmoothing() return end
+ if entity ~= previousEntity or name ~= previousAttachment or detached ~= previousDetached then resetSmoothing() end
  previousEntity, previousAttachment, previousDetached = entity, name, detached
 
  local offset = Vector(S.pos_x:GetFloat(), S.pos_y:GetFloat(), S.pos_z:GetFloat())
@@ -125,14 +129,22 @@ hook.Add("CalcView", "ActionCamX.Camera", function(ply, origin, angles)
  ang = Angle(ang.p, ang.y, S.ang_r:GetFloat())
  local fov, znear = S.fov:GetFloat(), S.znear:GetFloat()
  local drawBody = S.draw_body:GetBool()
+ local anchor, yaw
  if detached then
   local eyes = getAttachment(ply, "eyes")
-  local anchor = eyes and eyes.Pos or origin
+  anchor = eyes and eyes.Pos or origin
   -- The offset and view use the same yaw after smoothing.
-  local yaw = Angle(0, ang.y, 0)
+  yaw = Angle(0, ang.y, 0)
   pos = LocalToWorld(offset, Angle(), anchor, yaw)
-  if drawBody then pos = clearHeadFromView(ply, anchor, pos, ang, fov, znear, yaw:Forward()) end
  end
+ -- Damp animation and attachment jitter; snap after large jumps such as teleports.
+ if S.camera_smoothing:GetBool() then
+  if smoothedPos and smoothedPos:DistToSqr(pos) < 262144 then
+   smoothedPos = LerpVector(1 - math.exp(-FrameTime() * 20), smoothedPos, pos)
+  else smoothedPos = pos end
+  pos = smoothedPos
+ else smoothedPos = nil end
+ if detached and drawBody then pos = clearHeadFromView(ply, anchor, pos, ang, fov, znear, yaw:Forward()) end
  local tr = util.TraceHull({start=origin, endpos=pos, filter={ply, rag}, mins=Vector(-10,-10,-10), maxs=Vector(10,10,10)})
  if tr.Hit then pos = tr.HitPos end
  return {origin=pos, angles=ang, fov=fov, drawviewer=drawBody and not tr.Hit, znear=znear}

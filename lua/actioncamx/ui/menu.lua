@@ -8,7 +8,7 @@ local sliderDecimals = {
  lens_zoom=2, gopro_zoom=2
 }
 local pages = {
- camera={{"bool","enabled"},{"bool","detached_camera"},{"slider","fov"},{"attachment"},{"slider","znear"},{"bool","smoothing"},{"slider","smooth_amount"},{"bool","draw_body"}},
+ camera={{"bool","enabled"},{"bool","detached_camera"},{"slider","fov"},{"attachment"},{"slider","znear"},{"bool","smoothing"},{"slider","smooth_amount"},{"bool","camera_smoothing"},{"bool","draw_body"}},
  position={{"slider","pos_x"},{"slider","pos_y"},{"slider","pos_z"},{"slider","ang_p"},{"slider","ang_y"},{"slider","ang_r"}},
  interface={{"interface_type"},{"bool","pause_tools"},{"bool","hud"},{"bool","standard_crosshair"},{"bool","hide_camera_model"},{"disable_hud"},{"bool","overlay"},{"bool","ratio"},--[[ {"bool","monolithic"}, ]] {"lens"},{"bool","lens_enhance"},{"lens_render_scale"},{"bool","sharpness"},{"slider","sharpen_strength"},{"slider","sharpen_distance"},{"bool","death_noise"},{"eye_effects"},{"slider","brightness"},{"slider","contrast"},{"slider","saturation"}},
  aimtab={{"bool","aim"},{"bool","aim_2d"},{"slider","aim_scale"},{"slider","aim_style"},{"slider","aim_alpha"},{"slider","aim_r"},{"slider","aim_g"},{"slider","aim_b"}}
