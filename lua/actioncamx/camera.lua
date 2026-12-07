@@ -200,6 +200,8 @@ hook.Add("CalcView", "ActionCamX.Camera", function(ply, origin, angles)
  else smoothed = nil end
  ang = Angle(ang.p, ang.y, S.ang_r:GetFloat())
  local fov, znear = S.fov:GetFloat(), S.znear:GetFloat()
+ local lensScale = ActionCamX.Lens.GetFovScale(ActionCamX.GetInterface().id)
+ if lensScale > 1 then fov = ActionCamX.Lens.WidenFov(fov, lensScale) end
  local drawBody = S.draw_body:GetBool()
  if detached then
   local eyes = getAttachment(ply, "eyes")

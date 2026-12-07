@@ -2,6 +2,7 @@ local S = ActionCamX.Settings
 local lens = {}
 ActionCamX.Lens = lens
 local legacyMaximum = ActionCamX.Definitions.fisheye_amount[3]
+local maximumDistortion = 1.5
 local distortionKeys = {axon_body="axon_distortion", gopro="gopro_distortion"}
 
 local frameMaterial = CreateMaterial("actioncamx_lens_frame", "UnlitGeneric", {
@@ -34,11 +35,28 @@ function lens.ZoomKey(interfaceId)
 end
 
 local function lensSettings(interfaceId)
- return lens.GetDistortion(interfaceId) * 1.5, S[lens.ZoomKey(interfaceId)]:GetFloat()
+ return lens.GetDistortion(interfaceId) * maximumDistortion, S[lens.ZoomKey(interfaceId)]:GetFloat()
+end
+
+-- The warp samples the middle of the frame closer to its centre, which silently
+-- magnifies that area and costs sharpness. Widening the rendered view by the same
+-- factor in tangent space keeps the centre at the camera's native pixel density,
+-- so the lens bends and widens the edges without resampling the middle.
+function lens.GetFovScale(interfaceId)
+ return math.sqrt(1 + lens.GetDistortion(interfaceId) * maximumDistortion)
+end
+
+function lens.WidenFov(fov, scale)
+ if scale <= 1 then return fov end
+ local half = math.atan(math.tan(math.rad(fov) * 0.5) * scale)
+ -- Source caps the field of view just below a full 180 degrees.
+ return math.min(math.deg(half) * 2, 179)
 end
 
 local function buildMesh(x, w, h, uScale, vScale, distortion, zoom)
- local cols, rows = 48, 32
+ -- Keep the grid density tied to the frame so strong bends still curve smooth.
+ local cols = math.Clamp(math.ceil(w / 32), 32, 160)
+ local rows = math.Clamp(math.ceil(h / 32), 24, 120)
  local halfW, halfH = w / 2, h / 2
  local centerX, centerY = x + halfW, halfH
  local cornerDistanceSquared = halfW * halfW + halfH * halfH
