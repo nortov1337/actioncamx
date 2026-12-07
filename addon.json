@@ -2,5 +2,5 @@
     "title": "Action Cam X",
     "type": "effects",
     "tags": ["fun", "realism"],
-    "ignore": ["*.md", ".git/*"]
+    "ignore": ["*.md", ".git/*", "resource/fonts/*.txt"]
 }
