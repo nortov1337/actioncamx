@@ -148,20 +148,30 @@ hook.Add("HUDPaint", "ActionCamX.Display", function()
   elseif px then aim(px, py, S.aim_scale:GetFloat()) end
  end
 end)
+-- Engine elements that only show gameplay information. CHudWeapon is absent on
+-- purpose: that element dispatches WEAPON:DrawHUD, where weapon bases draw their
+-- own HUD and create panels such as ARC9's customization menu. Blocking it
+-- leaves those menus (and their state) half-initialized.
+local gameplayHud = {
+ CHudHealth=true, CHudBattery=true, CHudAmmo=true, CHudSecondaryAmmo=true,
+ CHudSuitPower=true, CHudDamageIndicator=true, CHudPoisonDamageIndicator=true,
+ CHudHistoryResource=true, CHudVehicle=true, CHudZoom=true,
+ CHudHintDisplay=true, CHudMessage=true, CHudGeiger=true,
+ CHudSquadStatus=true, CHudTrain=true, CHUDQuickInfo=true
+}
 -- hud is 0 for the usual HUD, 1 for the full HUD, and 2 for a completely hidden HUD.
 hook.Add("HUDShouldDraw", "ActionCamX.HUD", function(name)
+ -- Weapon HUDs also own their menus and state, so the dispatcher always runs.
+ if name == "CHudWeapon" then return end
  local mode = S.hud:GetInt()
  if mode == 2 then return false end
  if not ActionCamX.Active() then return end
- if mode == 0 then
-  if name == "CHudCrosshair" then return false end
-  if name ~= "CHudGMod" and name ~= "CHudWeaponSelection" and name ~= "CHudChat" then return false end
-  return
- end
  if name == "CHudCrosshair" then
+  if mode == 0 then return false end
   -- The game crosshair belongs to the HUD; the replacement follows the aim point.
   if S.aim:GetBool() and S.aim_2d:GetBool() and S.standard_crosshair:GetBool() then return false end
   return S.standard_crosshair:GetBool()
  end
+ if mode == 0 and gameplayHud[name] then return false end
 end)
 list.Set("PostProcess", "Action Cam X", {icon="actioncamx/postprocess.png",convar="actioncamx",category="#shaders_pp",cpanel=function(panel) panel:Button(ActionCamX.T("open"),"actioncamx_menu") end})
