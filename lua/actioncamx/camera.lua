@@ -5,7 +5,11 @@ local previousEntity, previousAttachment, previousDetached
 local weaponHudReady
 local hiddenViewModel
 local headHidden, headBones
+local armHidden, armBones
 local hiddenHeadScale, visibleHeadScale = Vector(0.001, 0.001, 0.001), Vector(1, 1, 1)
+-- NaN scale removes the vertices assigned to the bone instead of pinching
+-- them into stretched triangles.
+local hiddenArmScale = Vector(0/0, 0/0, 0/0)
 
 local function restoreHead()
  if not headHidden then return end
@@ -38,6 +42,36 @@ local function hideHead(ply)
  for _, bone in ipairs(bones) do ply:ManipulateBoneScale(bone, hiddenHeadScale) end
  ply:InvalidateBoneCache()
  headHidden, headBones = ply, bones
+end
+
+local function restoreArms()
+ if not armHidden then return end
+ if IsValid(armHidden) then
+  for _, bone in ipairs(armBones) do
+   armHidden:ManipulateBoneScale(bone, visibleHeadScale)
+  end
+  armHidden:InvalidateBoneCache()
+ end
+ armHidden, armBones = nil, nil
+end
+
+local function hideArms(ply)
+ if armHidden == ply then return end
+ restoreArms()
+ local bones = {}
+ for bone = 0, ply:GetBoneCount() - 1 do
+  local name = ply:GetBoneName(bone):lower()
+  if name:find("^valvebiped%.bip01_[lr]_upperarm$") or
+     name:find("^valvebiped%.bip01_[lr]_forearm$") or
+     name:find("^valvebiped%.bip01_[lr]_hand$") or
+     name:find("^valvebiped%.bip01_[lr]_finger") then
+   bones[#bones + 1] = bone
+  end
+ end
+ if #bones == 0 then return end
+ for _, bone in ipairs(bones) do ply:ManipulateBoneScale(bone, hiddenArmScale) end
+ ply:InvalidateBoneCache()
+ armHidden, armBones = ply, bones
 end
 
 local function getAttachment(entity, name)
@@ -173,7 +207,10 @@ end)
 -- CalcView restores the head at the start of every frame, so this only guards
 -- against another hook returning a view before the camera hook runs.
 hook.Add("Think", "ActionCamX.RestoreHead", function()
- if headHidden and not ActionCamX.Active() then restoreHead() end
+ if not ActionCamX.Active() then
+  if headHidden then restoreHead() end
+  if armHidden then restoreArms() end
+ end
 end)
 
 hook.Add("PreRender", "ActionCamX.HideCameraWorldModel", function()
@@ -193,11 +230,15 @@ hook.Add("PreRender", "ActionCamX.HideCameraHands", function()
  local ply = LocalPlayer()
  if not IsValid(ply) then return end
  if getHiddenCameraWeapon() then
+  if S.draw_body:GetBool() then hideArms(ply) else restoreArms() end
   ply:DrawViewModel(false)
   hiddenViewModel = ply
- elseif IsValid(hiddenViewModel) then
-  hiddenViewModel:DrawViewModel(true)
-  hiddenViewModel = nil
+ else
+  restoreArms()
+  if IsValid(hiddenViewModel) then
+   hiddenViewModel:DrawViewModel(true)
+   hiddenViewModel = nil
+  end
  end
 end)
 
