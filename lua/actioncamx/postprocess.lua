@@ -2,10 +2,15 @@ local S = ActionCamX.Settings
 local sights = {Material("action_cam_crosshairs/crosshair1.png"), Material("action_cam_crosshairs/crosshair2.png")}
 local blur = Material("pp/blurscreen")
 local gradientLeft = Material("gui/gradient")
+local grainSource = Material("effects/filmscan256", "smooth")
 local grain = CreateMaterial("actioncamx_grain", "UnlitGeneric", {
- ["$basetexture"] = "actioncamx/grain.png", ["$vertexcolor"] = 1, ["$vertexalpha"] = 1,
+ ["$basetexture"] = "effects/filmscan256", ["$vertexcolor"] = 1, ["$vertexalpha"] = 1,
  ["$additive"] = 1, ["$ignorez"] = 1, ["$nocull"] = 1
 })
+local grainTexture = grainSource and grainSource:GetTexture("$basetexture")
+if grainTexture then grain:SetTexture("$basetexture", grainTexture) end
+-- Never paint the purple-and-black error texture if the shader failed to load.
+local grainError = grain:IsError() or not grainTexture or grainTexture:IsErrorTexture()
 local screenTexture = render.GetScreenEffectTexture()
 local chromaMaterial = CreateMaterial("actioncamx_chroma", "UnlitGeneric", {
  ["$basetexture"] = screenTexture:GetName(), ["$vertexcolor"] = 1, ["$vertexalpha"] = 1,
@@ -152,12 +157,12 @@ end
 -- for every cell, so it flickers without a full-screen noise texture.
 local function sensorGrain(x,w,h,strength)
  local brightness = math.floor(60*strength)
- if brightness <= 0 then return end
+ if brightness <= 0 or grainError then return end
  local frame = math.floor(RealTime()*24)
  local size = math.Clamp(w/6,192,320)
  local columns = math.max(1,math.ceil(w/size))
  local rows = math.max(1,math.ceil(h/size))
- local window = 0.5
+ local window = 0.75
  surface.SetMaterial(grain)
  surface.SetDrawColor(brightness,brightness,brightness,255)
  for row=0,rows-1 do
