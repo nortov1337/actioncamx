@@ -1,6 +1,7 @@
 local S = ActionCamX.Settings
 local drawHUD = GetConVar("cl_drawhud")
 local smoothed
+local deathView
 local previousEntity, previousAttachment, previousDetached
 local weaponHudReady
 local hiddenViewModel
@@ -158,11 +159,24 @@ local function getHiddenCameraWeapon()
  if IsValid(weapon) and weapon:GetClass() == "gmod_camera" then return weapon end
 end
 
+local function copyView(view)
+ return {
+  origin=Vector(view.origin.x, view.origin.y, view.origin.z),
+  angles=Angle(view.angles.p, view.angles.y, view.angles.r),
+  fov=view.fov, drawviewer=false, znear=view.znear
+ }
+end
+
 hook.Add("CalcView", "ActionCamX.Camera", function(ply, origin, angles)
  restoreHead()
- if not ActionCamX.Active() then return end
+ if not ActionCamX.Active() then deathView = nil return end
  local rag = ply:GetRagdollEntity()
- if GetViewEntity() ~= ply and GetViewEntity() ~= rag then smoothed = nil return end
+ if GetViewEntity() ~= ply and GetViewEntity() ~= rag then deathView = nil return end
+ -- Hold the view where the player died instead of following the ragdoll.
+ if not ply:Alive() then
+  smoothed = nil
+  if deathView then return copyView(deathView) end
+ end
  local entity = IsValid(rag) and rag or ply
  local name = S.attachment:GetString()
  local detached = S.detached_camera:GetBool() and entity == ply and ply:Alive() and name == "forward"
@@ -201,7 +215,9 @@ hook.Add("CalcView", "ActionCamX.Camera", function(ply, origin, angles)
  end
  local tr = util.TraceHull({start=origin, endpos=pos, filter={ply, rag}, mins=Vector(-10,-10,-10), maxs=Vector(10,10,10)})
  if tr.Hit then pos = tr.HitPos end
- return {origin=pos, angles=ang, fov=fov, drawviewer=drawBody and not tr.Hit, znear=znear}
+ local view = {origin=pos, angles=ang, fov=fov, drawviewer=drawBody and not tr.Hit, znear=znear}
+ deathView = view
+ return view
 end)
 
 -- CalcView restores the head at the start of every frame, so this only guards
