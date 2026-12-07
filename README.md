@@ -50,6 +50,8 @@ The Position tab sets the camera roll in world space, independent of weapon anim
 
 **Detached camera** in the Camera tab is enabled by default. With the default `forward` attachment, the camera starts at the model's eyes and turns with the player's view. When the body is visible, the player's head is hidden while it would appear in the frame, so the forward offset moves the camera in both directions. Turn Detached camera off to apply the offsets directly to the selected attachment.
 
+**Show all weapons** in the Camera tab is enabled by default. When the camera moves into a weapon, it pulls the near clipping plane in front of the weapon, so the viewmodel and the player's held world model stay visible instead of being cut open. Turn it off to always use the **Near clipping plane** value from the same tab.
+
 Interface text settings are registered with the other client settings before the overlays and menu are loaded. The shared settings table is retained when settings are reloaded so existing components keep access to the same ConVars.
 
 Switching to Axon Body sets the vertical offset to -5. Switching to Eyes or GoPro sets it to 3. Default keeps the current vertical offset. Adjust the height in the Position tab after switching. Selecting the current type again preserves the adjusted height. Loading a saved preset restores its saved settings.

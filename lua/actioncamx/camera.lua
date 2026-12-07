@@ -264,7 +264,7 @@ hook.Add("CalcView", "ActionCamX.Camera", function(ply, origin, angles)
  if tr.Hit then pos = tr.HitPos end
  -- The camera can move into the weapon. Pull the near plane in front of the
  -- nearest weapon geometry so the viewmodel and held world model are not cut.
- if entity == ply then
+ if entity == ply and S.show_weapons:GetBool() then
   local weaponNear, weaponFar = getWeaponDepthRange(ply, pos, ang:Forward(), drawBody and not tr.Hit)
   if weaponNear and weaponFar > 0 and weaponNear < znear then
    znear = math.min(znear, math.max(0.1, weaponNear - 0.1))
