@@ -151,7 +151,8 @@ end)
 hook.Add("HUDShouldDraw", "ActionCamX.HUD", function(name)
  if not ActionCamX.Active() then return end
  if name == "CHudCrosshair" then
-  -- The 2D aim point draws the crosshair itself so it can follow the projected hit.
+  -- The game crosshair belongs to the HUD; the replacement follows the aim point.
+  if not S.hud:GetBool() then return false end
   if S.aim:GetBool() and S.aim_2d:GetBool() and S.standard_crosshair:GetBool() then return false end
   return S.standard_crosshair:GetBool()
  end

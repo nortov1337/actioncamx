@@ -12,7 +12,7 @@ local defs = {
  lens_zoom={"1",1,1.5}, axon_distortion={"0.5",0,1}, gopro_distortion={"0.55",0,1}, gopro_zoom={"1",1,1.5},
  eye_blur={"1",0,1}, eye_blur_strength={"2",0,8}, eye_clear_area={"0.7",0.4,0.95}, vignette={"0.15",0,1},
  brightness={"0",-0.5,0.5}, contrast={"1",0,2}, saturation={"1",0,2},
- aim={"0",0,1}, aim_2d={"0",0,1}, aim_scale={"0.2",0.05,2}, aim_style={"1",1,3}, aim_alpha={"255",0,255},
+ aim={"1",0,1}, aim_2d={"1",0,1}, aim_scale={"0.2",0.05,2}, aim_style={"1",1,3}, aim_alpha={"255",0,255},
  aim_r={"255",0,255}, aim_g={"35",0,255}, aim_b={"35",0,255}
 }
 ActionCamX.Settings = ActionCamX.Settings or {}
