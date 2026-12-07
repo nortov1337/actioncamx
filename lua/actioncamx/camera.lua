@@ -1,7 +1,7 @@
 local S = ActionCamX.Settings
 local drawHUD = GetConVar("cl_drawhud")
 local smoothed
-local deathView
+local deathAngles
 local previousEntity, previousAttachment, previousDetached
 local weaponHudReady
 local hiddenViewModel
@@ -159,23 +159,19 @@ local function getHiddenCameraWeapon()
  if IsValid(weapon) and weapon:GetClass() == "gmod_camera" then return weapon end
 end
 
-local function copyView(view)
- return {
-  origin=Vector(view.origin.x, view.origin.y, view.origin.z),
-  angles=Angle(view.angles.p, view.angles.y, view.angles.r),
-  fov=view.fov, drawviewer=false, znear=view.znear
- }
-end
-
 hook.Add("CalcView", "ActionCamX.Camera", function(ply, origin, angles)
  restoreHead()
- if not ActionCamX.Active() then deathView = nil return end
+ if not ActionCamX.Active() then return end
  local rag = ply:GetRagdollEntity()
- if GetViewEntity() ~= ply and GetViewEntity() ~= rag then deathView = nil return end
- -- Hold the view where the player died instead of following the ragdoll.
- if not ply:Alive() then
-  smoothed = nil
-  if deathView then return copyView(deathView) end
+ if ply:Alive() then
+  local viewEntity = GetViewEntity()
+  if viewEntity ~= ply and viewEntity ~= rag then smoothed = nil return end
+ else
+  local observer = ply:GetObserverTarget()
+  if IsValid(observer) and observer ~= ply and observer ~= rag then
+   -- Spectating another entity: leave its camera alone.
+   smoothed = nil return
+  end
  end
  local entity = IsValid(rag) and rag or ply
  local name = S.attachment:GetString()
@@ -215,9 +211,7 @@ hook.Add("CalcView", "ActionCamX.Camera", function(ply, origin, angles)
  end
  local tr = util.TraceHull({start=origin, endpos=pos, filter={ply, rag}, mins=Vector(-10,-10,-10), maxs=Vector(10,10,10)})
  if tr.Hit then pos = tr.HitPos end
- local view = {origin=pos, angles=ang, fov=fov, drawviewer=drawBody and not tr.Hit, znear=znear}
- deathView = view
- return view
+ return {origin=pos, angles=ang, fov=fov, drawviewer=drawBody and not tr.Hit, znear=znear}
 end)
 
 -- CalcView restores the head at the start of every frame, so this only guards
@@ -269,6 +263,21 @@ end)
 hook.Add("CreateMove", "ActionCamX.CameraToolInput", function(cmd)
  -- Camera uses secondary attack for zoom and roll instead of mouse look.
  if cmd:KeyDown(IN_ATTACK2) and getHiddenCameraWeapon() then cmd:RemoveKey(IN_ATTACK2) end
+end)
+
+hook.Add("CreateMove", "ActionCamX.DeathViewLock", function(cmd)
+ local ply = LocalPlayer()
+ if not IsValid(ply) then deathAngles = nil return end
+ local rag = ply:GetRagdollEntity()
+ local observer = ply:GetObserverTarget()
+ if ply:Alive() or not ActionCamX.Active() or
+    (IsValid(observer) and observer ~= ply and observer ~= rag) then
+  deathAngles = nil
+  return
+ end
+ -- The head follows the ragdoll's physics, but the player cannot turn the view.
+ deathAngles = deathAngles or cmd:GetViewAngles()
+ cmd:SetViewAngles(deathAngles)
 end)
 
 hook.Add("AdjustMouseSensitivity", "ActionCamX.CameraToolSensitivity", function()
