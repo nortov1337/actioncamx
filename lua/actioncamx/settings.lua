@@ -5,7 +5,7 @@ local defs = {
  smoothing={"1",0,1}, smooth_amount={"0.95",0,0.999}, draw_body={"1",0,1}, pause_tools={"0",0,1},
  interface_text_default_date={"{date} {time}"}, interface_text_default_health={"▰ {health}%"},
  interface_text_axon_date={"{date} {time} {timezone}"}, interface_text_axon_device={"AXON BODY 3  X00000000"},
- interface_type={"eyes"}, hud={"0",0,2}, standard_crosshair={"1",0,1}, hide_camera_model={"1",0,1},
+ interface_type={"eyes"}, hud={"0",0,2}, standard_crosshair={"1",0,1}, hide_camera_model={"1",0,1}, show_weapons={"1",0,1},
  overlay={"1",0,1}, ratio={"1",0,1}, fisheye={"0",0,1}, sharpness={"0",0,1},
  death_noise={"0",0,1}, monolithic={"0",0,1},
  fisheye_amount={"0.065",0,0.2}, sharpen_strength={"0.5",0,2}, sharpen_distance={"3",0,10},

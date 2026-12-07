@@ -213,7 +213,10 @@ hook.Add("CalcView", "ActionCamX.Camera", function(ply, origin, angles)
  end
  local tr = util.TraceHull({start=origin, endpos=pos, filter={ply, rag}, mins=Vector(-10,-10,-10), maxs=Vector(10,10,10)})
  if tr.Hit then pos = tr.HitPos end
- return {origin=pos, angles=ang, fov=fov, drawviewer=drawBody and not tr.Hit, znear=znear}
+ local view = {origin=pos, angles=ang, fov=fov, drawviewer=drawBody and not tr.Hit, znear=znear}
+ -- The viewmodel gets its own near plane, so a close weapon is not cut apart.
+ if S.show_weapons:GetBool() then view.znearviewmodel = 0.01 end
+ return view
 end)
 
 -- CalcView restores the head at the start of every frame, so this only guards
