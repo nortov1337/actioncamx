@@ -8,10 +8,12 @@ strings.en.compatibility_title = "Action Cam X: incompatible addons"
 strings.en.compatibility_message = "Action Cam X will not work correctly with the addons listed below. Disable them in the Garry's Mod Addons menu and reload the map."
 strings.en.compatibility_countdown = "Close (%d)"
 strings.en.compatibility_close = "Close"
+strings.en.record_standard_branch = "Recording is unavailable on the standard Garry's Mod branch. In Steam, open Garry's Mod Properties → Game Versions & Betas, select x86-64 (Chromium), and launch the game in 64-bit mode."
 
 strings.ru.compatibility_title = "Action Cam X: несовместимые аддоны"
 strings.ru.compatibility_message = "Камера Action Cam X не будет нормально работать с указанными ниже аддонами. Отключите их в меню аддонов Garry's Mod и перезагрузите карту."
 strings.ru.compatibility_countdown = "Закрыть (%d)"
 strings.ru.compatibility_close = "Закрыть"
+strings.ru.record_standard_branch = "На стандартной ветке Garry’s Mod запись недоступна. В Steam откройте свойства Garry’s Mod → Версии и бета-версии, выберите x86-64 (Chromium) и запустите игру в 64-битном режиме."
 
 function ActionCamX.T(key) local lang=ActionCamX.Settings.language:GetString() return (strings[lang] or strings.en)[key] or strings.en[key] or key end

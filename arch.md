@@ -20,3 +20,4 @@ While the local Camera tool is hidden, the camera keeps its mounted position and
 Recording in `lua/actioncamx/record.lua` captures the final screen in `DrawOverlay`. Its output width is aligned down to a multiple of 16 to avoid corrupted video rows; height follows the screen aspect ratio and is even for the encoder. Recordings are finished manually, on shutdown, or two seconds after a death event in death mode.
 
 The Recording tab reads `ActionCamX.Recording` when drawing its localized status and red dot.
+The standard branch shows a localized Chromium notice in place of the recording controls. Set `showStandardBranchRecordingWarning` to `false` in `lua/actioncamx/ui/menu.lua` to restore the controls after the engine fix.

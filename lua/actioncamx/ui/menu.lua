@@ -1,6 +1,7 @@
 local ui, S = ActionCamX.UI, ActionCamX.Settings
 local colors = ui.colors
 local menu, refreshMenu, currentTab = nil, nil, "camera"
+local showStandardBranchRecordingWarning = true
 local sliderDecimals = {
  smooth_amount=3, eye_blur_strength=2,
  eye_clear_area=2, vignette=2, brightness=2, contrast=2, saturation=2,
@@ -112,6 +113,14 @@ local function build(panel, tab, refresh)
   for key,name in SortedPairs(ActionCamX.Presets.auto) do local b=ui.Button(panel,key.." → "..name.."  ×") b:Dock(TOP) b:DockMargin(0,0,0,4) b.DoClick=function() ActionCamX.SetAuto(key,nil) refresh() end end
   ]]
  elseif tab == "record" then
+  if showStandardBranchRecordingWarning and (BRANCH == "unknown" or BRANCH == "public") then
+   local warning = ui.Label(panel, ActionCamX.T("record_standard_branch"), "ACX.Body")
+   warning:SetWrap(true)
+   warning:SetAutoStretchVertical(true)
+   warning:Dock(TOP)
+   return
+  end
+
   local info=ui.Label(panel,ActionCamX.T("record_help"),"ACX.Small",colors.muted) info:SetWrap(true) info:SetTall(42) info:Dock(TOP)
   addButton(panel,"start",function() ActionCamX.StartRecording() end)
   addButton(panel,"start_death",function() ActionCamX.StartRecording("death") end)
