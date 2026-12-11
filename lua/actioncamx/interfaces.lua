@@ -57,11 +57,32 @@ ActionCamX.Interfaces = {
     }, draw=function() end}
 }
 
+local interfaceResetKeys = {
+    "pos_x", "pos_y", "pos_z", "ang_p", "ang_y", "ang_r",
+    "pause_tools", "hud", "hide_camera_model", "overlay", "ratio", "monolithic",
+    "fisheye", "fisheye_amount", "lens_zoom", "axon_distortion", "gopro_distortion", "gopro_zoom",
+    "sharpness", "sharpen_strength", "sharpen_distance", "death_noise",
+    "eye_blur", "eye_blur_strength", "eye_clear_area", "vignette",
+    "gopro_jello", "gopro_chroma", "gopro_grain", "brightness", "contrast", "saturation"
+}
+
 function ActionCamX.SelectInterface(id)
+    if S.interface_type:GetString() == id then return end
+
     for _,interface in ipairs(ActionCamX.Interfaces) do
         if interface.id == id then
-            for key,value in pairs(interface.defaults or {}) do if S[key] then RunConsoleCommand(S[key]:GetName(),tostring(value)) end end
-            if interface.defaultHeight and S.interface_type:GetString() ~= id then
+            for _, key in ipairs(interfaceResetKeys) do
+                S[key]:SetString(D[key][1])
+            end
+            for _, registeredInterface in ipairs(ActionCamX.Interfaces) do
+                for _, field in ipairs(registeredInterface.textFields or {}) do
+                    S[field.key]:SetString(D[field.key][1])
+                end
+            end
+            for key, value in pairs(interface.defaults or {}) do
+                if S[key] then S[key]:SetString(tostring(value)) end
+            end
+            if interface.defaultHeight then
                 S.pos_z:SetFloat(interface.defaultHeight)
             end
             S.interface_type:SetString(id)

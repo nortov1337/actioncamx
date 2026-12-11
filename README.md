@@ -19,7 +19,7 @@ Every interface, including Axon Body, has **Lens distortion** and **Lens zoom** 
 
 Choose **Interface → Interface type → GoPro** for an action-camera look. The frame stays clean: with no corner marks or other on-screen graphics, the image gets the lens distortion and zoom plus three GoPro-only effects. **Rolling shutter** leans vertical lines while the camera turns, **Edge chromatic aberration** splits colour fringes toward the corners, and **Sensor grain** adds flickering sensor noise. The three sliders are in the Interface tab and can be set to 0. Selecting GoPro turns off **Enable aim point** and the standard crosshair; both can be turned back on in the Aim point tab. The **Camera overlay** switch does not add anything to this interface.
 
-Selecting an interface type in the menu applies its recommended display settings. Axon Body, Eyes, and GoPro default to Original resolution (the full screen aspect ratio). When disabled, the image is framed at 4:3. Loading a preset restores its own settings without reapplying type defaults.
+Switching interface types in the menu resets the Position and Interface tabs to their defaults, including offsets, angles, lens settings, effects, and overlay text. The selected type's defaults are then applied. Axon Body, Eyes, and GoPro default to Original resolution (the full screen aspect ratio). When disabled, the image is framed at 4:3. Selecting the current type again keeps your settings. Loading a preset restores its own settings.
 
 Monolithic camera is temporarily disabled. Other image effects remain available and apply to the camera image itself, including the camera overlay. The overlay is drawn after the lens pass, so it stays upright while still receiving sharpening and colour grading, and it is unaffected by the game HUD setting.
 
@@ -52,4 +52,4 @@ The Position tab sets the camera roll in world space, independent of weapon anim
 
 Interface text settings are registered with the other client settings before the overlays and menu are loaded. The shared settings table is retained when settings are reloaded so existing components keep access to the same ConVars.
 
-Switching to Axon Body sets the vertical offset to -5. Switching to Eyes or GoPro sets it to 3. Default keeps the current vertical offset. Adjust the height in the Position tab after switching. Selecting the current type again preserves the adjusted height. Loading a saved preset restores its saved settings.
+The default vertical offset is -5 for Axon Body, 0 for Eyes, and 1 for GoPro and Default. You can adjust the height in the Position tab after switching.

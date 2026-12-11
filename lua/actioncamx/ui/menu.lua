@@ -50,7 +50,13 @@ local function build(panel, tab, refresh)
             for _,field in ipairs(selected.textFields or {}) do
                 local fieldLabel=ui.Label(panel,ActionCamX.T(field.label),"ACX.Body") fieldLabel:Dock(TOP)
                 local entry=vgui.Create("DTextEntry",panel) entry:Dock(TOP) entry:SetTall(28) entry:DockMargin(0,4,0,8) entry:SetValue(S[field.key]:GetString()) entry:SetFont("ACX.Body") entry:SetTextColor(colors.text) entry:SetCursorColor(colors.accent) entry:SetHighlightColor(colors.accent) entry.Paint=function(self,w,h) draw.RoundedBox(6,0,0,w,h,colors.line) draw.RoundedBox(5,1,1,w-2,h-2,colors.panel) self:DrawTextEntryText(colors.text,colors.accent,colors.text) end
-                local function saveText(self) if self:GetValue() ~= S[field.key]:GetString() then RunConsoleCommand(S[field.key]:GetName(),self:GetValue()) end end
+                local function saveText(self)
+                    if ActionCamX.GetInterface().id ~= selected.id then return end
+
+                    local cv = S[field.key]
+                    local value = self:GetValue()
+                    if value ~= cv:GetString() then cv:SetString(value) end
+                end
                 entry.OnEnter=saveText entry.OnLoseFocus=saveText
             end
             if selected.textFields and #selected.textFields > 0 then local help=ui.Label(panel,ActionCamX.T("text_help"),"ACX.Small",colors.muted) help:SetWrap(true) help:SetTall(38) help:Dock(TOP) help:DockMargin(0,0,0,8) end
